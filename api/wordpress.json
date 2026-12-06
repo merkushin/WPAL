@@ -1,6 +1,6 @@
 {
     "format": 1,
-    "wordpress": "7.1.4",
+    "wordpress": "7.1.5",
     "constants": {
         "ARRAY_A": "ARRAY_A",
         "ARRAY_N": "ARRAY_N",
@@ -3813,6 +3813,22 @@
             "since": "5.8.1",
             "file": "wp-includes/functions.php",
             "doc": "/**\n * Helper function to test if each of an array of file names could conflict with existing files.\n *\n * @since 5.8.1\n * @access private\n *\n * @param string[] $filenames Array of file names to check.\n * @param string   $dir       The directory containing the files.\n * @param array    $files     An array of existing files in the directory. May be empty.\n * @return bool True if the tested file name could match an existing file, false otherwise.\n */",
+            "private": true
+        },
+        "_wp_check_comment_target_post": {
+            "parameters": [
+                {
+                    "name": "comment",
+                    "type": "\\WP_Comment"
+                },
+                {
+                    "name": "post_id",
+                    "type": "int"
+                }
+            ],
+            "since": "7.1.5",
+            "file": "wp-admin/includes/comment.php",
+            "doc": "/**\n * Checks that the current user may move a comment to another post.\n *\n * Mirrors the checks applied by the REST API comments controller when the\n * parent post of a comment or note is changed.\n *\n * @since 7.1.5\n * @access private\n *\n * @param WP_Comment $comment The comment being moved.\n * @param int        $post_id ID of the post the comment is being moved to.\n * @return true|WP_Error True if the comment may be moved to the post, WP_Error otherwise.\n */",
             "private": true
         },
         "_wp_check_existing_file_names": {
@@ -11423,7 +11439,7 @@
             "parameters": [],
             "since": "2.0.0",
             "file": "wp-admin/includes/comment.php",
-            "doc": "/**\n * Updates a comment with values provided in $_POST.\n *\n * @since 2.0.0\n * @since 5.5.0 A return value was added.\n * @since 7.1.0 The comment parent can be updated via `$_POST['comment_parent']`.\n *\n * @return int|WP_Error The value 1 if the comment was updated, 0 if not updated.\n *                      A WP_Error object on failure.\n */"
+            "doc": "/**\n * Updates a comment with values provided in $_POST.\n *\n * @since 2.0.0\n * @since 5.5.0 A return value was added.\n * @since 7.1.0 The comment parent can be updated via `$_POST['comment_parent']`.\n * @since 7.1.5 Moving a comment to another post is checked against the user's capabilities,\n *              and the comment type can no longer be changed.\n *\n * @return int|WP_Error The value 1 if the comment was updated, 0 if not updated.\n *                      A WP_Error object on failure.\n */"
         },
         "edit_comment_link": {
             "parameters": [
@@ -29321,7 +29337,7 @@
             ],
             "since": "2.0.5",
             "file": "wp-includes/formatting.php",
-            "doc": "/**\n * Sanitizes various option values based on the nature of the option.\n *\n * This is basically a switch statement which will pass $value through a number\n * of functions depending on the $option.\n *\n * @since 2.0.5\n *\n * @global wpdb $wpdb WordPress database abstraction object.\n *\n * @param string $option The name of the option.\n * @param mixed  $value  The unsanitized value.\n * @return mixed Sanitized value.\n */"
+            "doc": "/**\n * Sanitizes various option values based on the nature of the option.\n *\n * This is basically a switch statement which will pass $value through a number\n * of functions depending on the $option.\n *\n * @since 2.0.5\n * @since 7.1.5 The `show_on_front` option is sanitized.\n *\n * @global wpdb $wpdb WordPress database abstraction object.\n *\n * @param string $option The name of the option.\n * @param mixed  $value  The unsanitized value.\n * @return mixed Sanitized value.\n */"
         },
         "sanitize_post": {
             "parameters": [
@@ -30057,7 +30073,7 @@
             ],
             "since": "2.5.0",
             "file": "wp-includes/shortcodes.php",
-            "doc": "/**\n * Retrieves all attributes from the shortcodes tag.\n *\n * The attributes list has the attribute name as the key and the value of the\n * attribute as the value in the key/value pair. This allows for easier\n * retrieval of the attributes, since all attributes have to be known.\n *\n * @since 2.5.0\n * @since 6.5.0 The function now always returns an array,\n *              even if the original arguments string cannot be parsed or is empty.\n *\n * @param string $text Shortcode arguments list.\n * @return array Array of attribute values keyed by attribute name.\n *               Returns empty array if there are no attributes\n *               or if the original arguments string cannot be parsed.\n */"
+            "doc": "/**\n * Retrieves all attributes from the shortcodes tag.\n *\n * The attributes list has the attribute name as the key and the value of the\n * attribute as the value in the key/value pair. This allows for easier\n * retrieval of the attributes, since all attributes have to be known.\n *\n * @since 2.5.0\n * @since 6.5.0 The function now always returns an array,\n *              even if the original arguments string cannot be parsed or is empty.\n * @since 7.1.5 A hex or octal escape that decodes to <, >, \" or ' produces a character reference.\n *\n * @param string $text Shortcode arguments list.\n * @return array Array of attribute values keyed by attribute name.\n *               Returns empty array if there are no attributes\n *               or if the original arguments string cannot be parsed.\n */"
         },
         "shortcode_unautop": {
             "parameters": [
