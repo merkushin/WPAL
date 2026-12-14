@@ -29,11 +29,11 @@ interface StyleEngine {
 	 *
 	 * @since 6.1.0
 	 *
-	 * @see https://developer.wordpress.org/block-editor/reference-guides/theme-json-reference/theme-json-living/#styles
-	 * @see https://developer.wordpress.org/block-editor/reference-guides/block-api/block-supports/
+	 * @link https://developer.wordpress.org/block-editor/reference-guides/theme-json-reference/theme-json-living/#styles
+	 * @link https://developer.wordpress.org/block-editor/reference-guides/block-api/block-supports/
 	 *
 	 * @param array $block_styles The style object.
-	 * @param array $options {
+	 * @param array $options      {
 	 *     Optional. An array of options. Default empty array.
 	 *
 	 *     @type string|null $context                    An identifier describing the origin of the style object,
@@ -97,7 +97,7 @@ interface StyleEngine {
 	 *                                                                       or a WP_Style_Engine_CSS_Declarations object.
 	 *     }
 	 * }
-	 * @param array $options {
+	 * @param array $options   {
 	 *     Optional. An array of options. Default empty array.
 	 *
 	 *     @type string|null $context  An identifier describing the origin of the style object,

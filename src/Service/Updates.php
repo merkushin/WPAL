@@ -46,7 +46,7 @@ interface Updates {
 	 *
 	 * @since 2.7.0
 	 *
-	 * @return object|array|false The response from the API on success, false on failure.
+	 * @return object|false The response from the API on success, false on failure.
 	 */
 	public function get_preferred_from_update_core();
 
@@ -152,10 +152,15 @@ interface Updates {
 	 * Determines the appropriate auto-update message to be displayed.
 	 *
 	 * @since 5.5.0
+	 * @since 7.2.0 Added the `$type` parameter. A message is now returned when
+	 *              automatic updates cannot run because the filesystem requires
+	 *              credentials or the site appears to be under version control.
 	 *
+	 * @param string $type Optional. The type of update the message is for: 'plugin' or 'theme'.
+	 *                     Determines which directory is checked. Default empty, which checks ABSPATH.
 	 * @return string The update message to be shown.
 	 */
-	public function wp_get_auto_update_message();
+	public function wp_get_auto_update_message( $type = '' );
 
 	/**
 	 * Checks if the user needs to update PHP.
@@ -166,12 +171,14 @@ interface Updates {
 	 * @return array|false {
 	 *     Array of PHP version data. False on failure.
 	 *
-	 *     @type string $recommended_version The PHP version recommended by WordPress.
-	 *     @type string $minimum_version     The minimum required PHP version.
-	 *     @type bool   $is_supported        Whether the PHP version is actively supported.
-	 *     @type bool   $is_secure           Whether the PHP version receives security updates.
-	 *     @type bool   $is_acceptable       Whether the PHP version is still acceptable or warnings
-	 *                                       should be shown and an update recommended.
+	 *     @type string $recommended_version          The PHP version recommended by WordPress.
+	 *     @type string $minimum_version              The minimum required PHP version.
+	 *     @type bool   $is_supported                 Whether the PHP version is actively supported.
+	 *     @type bool   $is_secure                    Whether the PHP version receives security updates.
+	 *     @type bool   $is_acceptable                Whether the PHP version is still acceptable or warnings
+	 *                                                should be shown and an update recommended.
+	 *     @type bool   $is_lower_than_future_minimum Whether the PHP version is lower than the minimum PHP
+	 *                                                version WordPress will require in a future release.
 	 * }
 	 */
 	public function wp_check_php_version();

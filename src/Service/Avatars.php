@@ -59,6 +59,7 @@ interface Avatars {
 	 *                                      false or not set if none was found.
 	 *     @type string|false $url          The URL of the avatar that was found, or false.
 	 * }
+	 * @phpstan-return array{ found_avatar: bool, url: string|false, ... }
 	 */
 	public function get_avatar_data( $id_or_email, $args = null );
 

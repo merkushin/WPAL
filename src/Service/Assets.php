@@ -32,7 +32,7 @@ interface Assets {
 	 *                                 as a query string for cache busting purposes. If version is set to false, a version
 	 *                                 number is automatically added equal to current installed WordPress version.
 	 *                                 If set to null, no version is added.
-	 * @param array|bool $args {
+	 * @param array|bool       $args {
 	 *     Optional. An array of extra args for the script. Default empty array.
 	 *     Otherwise, it may be a boolean in which case it determines whether the script is printed in the footer. Default false.
 	 *
@@ -45,6 +45,9 @@ interface Assets {
 	 *                                       `in_footer` set to true) or use a deferred loading `strategy` (`defer`),
 	 *                                       so that the script modules import map is printed before the script
 	 *                                       is evaluated. Otherwise dynamic imports may fail to resolve.
+	 *                                       The translations of these script modules are printed after the scripts
+	 *                                       in the footer. A script that is not deferred should import them once
+	 *                                       the document has been parsed, so that their translations are available.
 	 * }
 	 *
 	 * @phpstan-param non-empty-string $handle
@@ -150,6 +153,9 @@ interface Assets {
 	 *                                                                    `in_footer` set to true) or use a deferred loading `strategy` (`defer`),
 	 *                                                                    so that the script modules import map is printed before the script
 	 *                                                                    is evaluated. Otherwise dynamic imports may fail to resolve.
+	 *                                                                    The translations of these script modules are printed after the scripts
+	 *                                                                    in the footer. A script that is not deferred should import them once
+	 *                                                                    the document has been parsed, so that their translations are available.
 	 * }
 	 * @return bool Whether the script has been registered. True on success, false on failure.
 	 *
@@ -446,6 +452,8 @@ interface Assets {
 	 *
 	 * @param array<string, string|bool> $attributes Key-value pairs representing `<script>` tag attributes.
 	 * @return string String containing `<script>` opening and closing tags.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function wp_get_script_tag( $attributes );
 
@@ -663,8 +671,8 @@ interface Assets {
 	 *
 	 * @since 6.9.0
 	 *
-	 * @see https://html.spec.whatwg.org/#concept-domstringmap-pairs
 	 * @see \wp_html_custom_data_attribute_name()
+	 * @link https://html.spec.whatwg.org/#concept-domstringmap-pairs
 	 *
 	 * @param string $html_attribute_name Raw attribute name as found in the source HTML.
 	 * @return string|null Transformed `dataset` name, if interpretable as a custom data attribute, else `null`.
@@ -690,8 +698,8 @@ interface Assets {
 	 *
 	 * @since 6.9.0
 	 *
-	 * @see https://html.spec.whatwg.org/#concept-domstringmap-pairs
 	 * @see \wp_js_dataset_name()
+	 * @link https://html.spec.whatwg.org/#concept-domstringmap-pairs
 	 *
 	 * @param string $js_dataset_name Name of JS `dataset` property to transform.
 	 * @return string|null Corresponding name of an HTML custom data attribute for the given dataset name,

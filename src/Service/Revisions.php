@@ -59,6 +59,8 @@ interface Revisions {
 	 *     @type int $latest_id The latest revision post ID or 0 if no revisions exist.
 	 *     @type int $count     The total count of revisions for the given post.
 	 * }
+	 *
+	 * @phpstan-return array{ latest_id: int, count: int<0, max> }|WP_Error
 	 */
 	public function wp_get_latest_revision_id_and_total_count( $post = 0 );
 
@@ -79,6 +81,8 @@ interface Revisions {
 	 *
 	 * @param int|WP_Post $post Post ID or post object.
 	 * @return int|false ID of revision's parent on success, false if not a revision.
+	 *
+	 * @phpstan-return ( $post is int<min, -1> ? false : false|int<0, max> )
 	 */
 	public function wp_is_post_revision( $post );
 

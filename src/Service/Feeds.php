@@ -371,6 +371,8 @@ interface Feeds {
 	 *
 	 * @param string $deprecated Unused.
 	 * @return string The document title.
+	 *
+	 * @phpstan-param '&#8211;' $deprecated
 	 */
 	public function get_wp_title_rss( $deprecated = '&#8211;' );
 
@@ -509,6 +511,8 @@ interface Feeds {
 	 * @since 4.4.0 The optional `$sep` parameter was deprecated and renamed to `$deprecated`.
 	 *
 	 * @param string $deprecated Unused.
+	 *
+	 * @phpstan-param '&#8211;' $deprecated
 	 */
 	public function wp_title_rss( $deprecated = '&#8211;' );
 

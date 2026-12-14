@@ -99,8 +99,8 @@ final class WpUpdates implements Updates {
 	/**
 	 * @inheritDoc
 	 */
-	public function wp_get_auto_update_message() {
-		return wp_get_auto_update_message();
+	public function wp_get_auto_update_message( $type = '' ) {
+		return wp_get_auto_update_message( $type );
 	}
 
 	/**

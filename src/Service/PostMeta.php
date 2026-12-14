@@ -48,6 +48,8 @@ interface PostMeta {
 	 *                           rows will only be removed that match the value.
 	 *                           Must be serializable if non-scalar. Default empty.
 	 * @return bool True on success, false on failure.
+	 *
+	 * @phpstan-param positive-int $post_id
 	 */
 	public function delete_post_meta( $post_id, $meta_key, $meta_value = '' );
 
@@ -72,6 +74,18 @@ interface PostMeta {
 	 *               - true values are returned as '1'
 	 *               - numbers (both integer and float) are returned as strings
 	 *               Arrays and objects retain their original type.
+	 *               These conversions apply to stored values. A default value registered
+	 *               with {@see register_meta()} is never stored, so it is returned with
+	 *               the type it was registered with, which may be an integer, float, or
+	 *               boolean.
+	 *
+	 * @phpstan-return (
+	 *     $key is ''|'0'
+	 *         ? array<array-key, list<string>>|false
+	 *         : ( $single is true
+	 *             ? mixed
+	 *             : list<mixed>|false )
+	 * )
 	 */
 	public function get_post_meta( $post_id, $key = '', $single = false );
 
@@ -147,11 +161,14 @@ interface PostMeta {
 	 * @since 1.2.0
 	 *
 	 * @param int $post_id Optional. Post ID. Default is the ID of the global `$post`.
-	 * @return array<string, array<int, string>>|false Array of post meta values keyed by meta key, or false on failure.
-	 *                                                 Post meta values will always be strings, even for values which would
-	 *                                                 otherwise be retrieved individually as arrays or objects via
-	 *                                                 {@see get_post_meta()}. An empty array is returned if the post has
-	 *                                                 no post meta.
+	 * @return array<string|int, array<int, string>>|false Array of post meta values keyed by meta key, or false on failure.
+	 *                                                     Post meta values will always be strings, even for values which
+	 *                                                     would otherwise be retrieved individually as arrays or objects
+	 *                                                     via {@see get_post_meta()}. A meta key which is a numeric string
+	 *                                                     is keyed by the equivalent integer, as PHP casts such array keys.
+	 *                                                     An empty array is returned if the post has no post meta.
+	 *
+	 * @phpstan-return array<array-key, list<string>>|false
 	 */
 	public function get_post_custom( $post_id = 0 );
 
@@ -163,7 +180,11 @@ interface PostMeta {
 	 * @since 1.2.0
 	 *
 	 * @param int $post_id Optional. Post ID. Default is the ID of the global `$post`.
-	 * @return array|null Array of the keys, if retrieved.
+	 * @return array<string|int>|null Array of the meta field keys, if retrieved. Null if the post has no
+	 *                                post meta, or if the post meta could not be retrieved. A key which is
+	 *                                a numeric string is returned as the equivalent integer.
+	 *
+	 * @phpstan-return non-empty-list<array-key>|null
 	 */
 	public function get_post_custom_keys( $post_id = 0 );
 
@@ -177,7 +198,11 @@ interface PostMeta {
 	 *
 	 * @param string $key     Optional. Meta field key. Default empty.
 	 * @param int    $post_id Optional. Post ID. Default is the ID of the global `$post`.
-	 * @return array|null Meta field values.
+	 * @return string[]|null Meta field values. Null if `$key` is not specified, if the post has no
+	 *                       meta for that key, or if the post meta could not be retrieved.
+	 *                       Values are always strings, as described for {@see get_post_custom()}.
+	 *
+	 * @phpstan-return ( $key is ''|'0' ? null : list<string>|null )
 	 */
 	public function get_post_custom_values( $key = '', $post_id = 0 );
 

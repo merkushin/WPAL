@@ -499,7 +499,11 @@ interface Media {
 	 *
 	 * @param int|WP_Post $post Optional. Post ID or WP_Post object. Default is global $post.
 	 * @param bool        $html Optional. Whether to return HTML or data. Default is true.
-	 * @return string|array Gallery data and srcs parsed from the expanded shortcode.
+	 * @return string|array|false Gallery HTML or an array of gallery data and srcs parsed from
+	 *                            the expanded shortcode, depending on `$html`. False if the post has
+	 *                            no gallery.
+	 *
+	 * @phpstan-return ( $html is false ? array<mixed>|false : string|false )
 	 */
 	public function get_post_gallery( $post = 0, $html = true );
 
@@ -560,6 +564,7 @@ interface Media {
 	 * all media JS APIs.
 	 *
 	 * @since 3.5.0
+	 * @since 7.2.0 Also enqueues the client-side upload integration for the media frame on cross-origin isolated screens.
 	 *
 	 * @global int       $content_width
 	 * @global wpdb      $wpdb          WordPress database abstraction object.
@@ -606,10 +611,15 @@ interface Media {
 	/**
 	 * Adds crossorigin="anonymous" to relevant tags in the given HTML string.
 	 *
+	 * No longer modifies the HTML. Under `Document-Isolation-Policy:
+	 * isolate-and-credentialless` cross-origin resources load without the
+	 * attribute, and adding it broke resources served without CORS headers.
+	 *
 	 * @since 7.1.0
+	 * @deprecated 7.2.0
 	 *
 	 * @param string $html HTML input.
-	 * @return string Modified HTML.
+	 * @return string The unmodified HTML.
 	 */
 	public function wp_add_crossorigin_attributes( string $html ): string;
 }

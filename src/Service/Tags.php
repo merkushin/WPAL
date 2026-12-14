@@ -20,6 +20,20 @@ interface Tags {
 	 * }
 	 * @return WP_Term[]|int|WP_Error Array of 'post_tag' term objects, a count thereof,
 	 *                                or WP_Error if any of the taxonomies do not exist.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ fields: 'names'|'slugs', ... }
+	 *         ? list<string>
+	 *         : (
+	 *             $args is array{ fields: 'id=>name'|'id=>slug', ... }
+	 *                 ? array<int, string>
+	 *                 : (
+	 *                     $args is array{ fields: 'id=>parent', ... }
+	 *                         ? array<int, int>
+	 *                         : ( $args is array{ fields: 'ids'|'tt_ids', ... } ? list<int> : array<int, WP_Term> )
+	 *                 )
+	 *         )
+	 * )|WP_Error
 	 */
 	public function get_tags( $args = '' );
 
@@ -44,6 +58,13 @@ interface Tags {
 	 * @param string             $filter Optional. How to sanitize tag fields. Default 'raw'.
 	 * @return WP_Term|array|WP_Error|null Tag data in type defined by $output parameter.
 	 *                                     WP_Error if $tag is empty, null if it does not exist.
+	 *
+	 * @phpstan-param 'OBJECT'|'ARRAY_A'|'ARRAY_N' $output
+	 * @phpstan-return (
+	 *     $output is 'ARRAY_A' ? array<string, mixed>|WP_Error|null : (
+	 *         $output is 'ARRAY_N' ? list<mixed>|WP_Error|null : WP_Term|WP_Error|null
+	 *     )
+	 * )
 	 */
 	public function get_tag( $tag, $output = 'OBJECT', $filter = 'raw' );
 
@@ -56,6 +77,12 @@ interface Tags {
 	 * @return mixed Returns null if the term does not exist.
 	 *               Returns an array of the term ID and the term taxonomy ID if the pairing exists.
 	 *               Returns 0 if term ID 0 is passed to the function.
+	 *
+	 * @phpstan-return (
+	 *     $tag_name is 0
+	 *         ? 0
+	 *         : ( $tag_name is '' ? null : array{ term_id: string, term_taxonomy_id: string }|null )
+	 * )
 	 */
 	public function tag_exists( $tag_name );
 

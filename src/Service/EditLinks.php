@@ -70,7 +70,9 @@ interface EditLinks {
 	 * @param string           $after   Optional. Display after edit link. Default empty.
 	 * @param int|WP_Term|null $term    Optional. Term ID or object. If null, the queried object will be inspected. Default null.
 	 * @param bool             $display Optional. Whether or not to echo the return. Default true.
-	 * @return string|null HTML content.
+	 * @return string|null|void HTML content when retrieving, null on failure or without the
+	 *                          capability to edit the term. Nothing when displaying.
+	 * @phpstan-return ( $display is true ? void : string|null )
 	 */
 	public function edit_term_link( $link = '', $before = '', $after = '', $term = null, $display = true );
 
@@ -85,6 +87,8 @@ interface EditLinks {
 	 * @param string      $deprecated   Not used.
 	 * @param bool        $force_delete Optional. Whether to bypass Trash and force deletion. Default false.
 	 * @return string|null The delete post link URL for the given post.
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function get_delete_post_link( $post = 0, $deprecated = '', $force_delete = false );
 

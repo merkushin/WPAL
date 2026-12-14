@@ -12,6 +12,10 @@ interface Serialization {
 	 *
 	 * @param string|array|object $data Data that might be serialized.
 	 * @return mixed A scalar data.
+	 *
+	 * @phpstan-template T of mixed
+	 * @phpstan-param T $data
+	 * @phpstan-return ( T is array|object|string ? string : T )
 	 */
 	public function maybe_serialize( $data );
 

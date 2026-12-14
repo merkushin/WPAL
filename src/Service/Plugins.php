@@ -76,6 +76,8 @@ interface Plugins {
 	 *
 	 * @param string   $file     The filename of the plugin including the path.
 	 * @param callable $callback The function hooked to the 'activate_PLUGIN' action.
+	 *
+	 * @phpstan-param callable(bool): mixed $callback
 	 */
 	public function register_activation_hook( string $file, callable $callback );
 
@@ -96,6 +98,8 @@ interface Plugins {
 	 *
 	 * @param string   $file     The filename of the plugin including the path.
 	 * @param callable $callback The function hooked to the 'deactivate_PLUGIN' action.
+	 *
+	 * @phpstan-param callable(bool): mixed $callback
 	 */
 	public function register_deactivation_hook( string $file, callable $callback );
 
@@ -124,6 +128,8 @@ interface Plugins {
 	 * @param string   $file     Plugin file.
 	 * @param callable $callback The callback to run when the hook is called. Must be
 	 *                           a static method or function.
+	 *
+	 * @phpstan-param (callable-string|array{class-string, non-empty-string})&(callable(): mixed) $callback
 	 */
 	public function register_uninstall_hook( string $file, callable $callback );
 
@@ -446,6 +452,9 @@ interface Plugins {
 	 * @param string   $deprecated Not used.
 	 * @return bool|null|WP_Error True on success, false if `$plugins` is empty, `WP_Error` on failure.
 	 *                            `null` if filesystem credentials are required to proceed.
+	 *
+	 * @phpstan-param '' $deprecated
+	 * @phpstan-return ( $plugins is empty ? false : true|null|WP_Error )
 	 */
 	public function delete_plugins( $plugins, $deprecated = '' );
 
@@ -469,6 +478,8 @@ interface Plugins {
 	 *
 	 * @param string $plugin Path to the plugin file relative to the plugins directory.
 	 * @return int|WP_Error 0 on success, WP_Error on failure.
+	 *
+	 * @phpstan-return ( $plugin is empty ? WP_Error : 0|WP_Error )
 	 */
 	public function validate_plugin( $plugin );
 
@@ -528,21 +539,26 @@ interface Plugins {
 	 * @global array $_registered_pages
 	 * @global array $_parent_pages
 	 *
-	 * @param string    $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string    $menu_title The text to be used for the menu.
-	 * @param string    $capability The capability required for this menu to be displayed to the user.
-	 * @param string    $menu_slug  The slug name to refer to this menu by. Should be unique for this menu page and only
-	 *                              include lowercase alphanumeric, dashes, and underscores characters to be compatible
-	 *                              with sanitize_key().
-	 * @param callable  $callback   Optional. The function to be called to output the content for this page.
-	 * @param string    $icon_url   Optional. The URL to the icon to be used for this menu.
-	 *                              * Pass a base64-encoded SVG using a data URI, which will be colored to match
-	 *                                the color scheme. This should begin with 'data:image/svg+xml;base64,'.
-	 *                              * Pass the name of a Dashicons helper class to use a font icon,
-	 *                                e.g. 'dashicons-chart-pie'.
-	 *                              * Pass 'none' to leave div.wp-menu-image empty so an icon can be added via CSS.
-	 * @param int|float $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by. Should be unique for this menu page and only
+	 *                                         include lowercase alphanumeric, dashes, and underscores characters to be compatible
+	 *                                         with sanitize_key().
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param string               $icon_url   Optional. The URL to the icon to be used for this menu.
+	 *                                         * Pass a base64-encoded SVG using a data URI, which will be colored to match
+	 *                                           the color scheme. This should begin with 'data:image/svg+xml;base64,'.
+	 *                                         * Pass the name of a Dashicons helper class to use a font icon,
+	 *                                           e.g. 'dashicons-chart-pie'.
+	 *                                         * Pass the namespaced name of a registered icon to render it as an inline SVG,
+	 *                                           e.g. 'core-admin/pin'.
+	 *                                         * Pass 'none' to leave div.wp-menu-image empty so an icon can be added via CSS.
+	 * @param int|float            $position   Optional. The position in the menu order this item should appear.
 	 * @return string The resulting page's hook_suffix.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_menu_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $icon_url = '', $position = null );
 
@@ -558,25 +574,29 @@ interface Plugins {
 	 * @since 1.5.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @global array $submenu
-	 * @global array $menu
-	 * @global array $_wp_real_parent_file
-	 * @global bool  $_wp_submenu_nopriv
-	 * @global array $_registered_pages
-	 * @global array $_parent_pages
+	 * @global array                              $submenu
+	 * @global array                              $menu
+	 * @global array                              $_wp_real_parent_file
+	 * @global array<string, array<string, true>> $_wp_submenu_nopriv
+	 * @global array<string, true>                $_wp_nopriv_pages
+	 * @global array<string, true>                $_registered_pages
+	 * @global array                              $_parent_pages
 	 *
-	 * @param string    $parent_slug The slug name for the parent menu (or the file name of a standard
-	 *                               WordPress admin page).
-	 * @param string    $page_title  The text to be displayed in the title tags of the page when the menu
-	 *                               is selected.
-	 * @param string    $menu_title  The text to be used for the menu.
-	 * @param string    $capability  The capability required for this menu to be displayed to the user.
-	 * @param string    $menu_slug   The slug name to refer to this menu by. Should be unique for this menu
-	 *                               and only include lowercase alphanumeric, dashes, and underscores characters
-	 *                               to be compatible with sanitize_key().
-	 * @param callable  $callback    Optional. The function to be called to output the content for this page.
-	 * @param int|float $position    Optional. The position in the menu order this item should appear.
+	 * @param string               $parent_slug The slug name for the parent menu (or the file name of a standard
+	 *                                          WordPress admin page).
+	 * @param string               $page_title  The text to be displayed in the title tags of the page when the menu
+	 *                                          is selected.
+	 * @param string               $menu_title  The text to be used for the menu.
+	 * @param string               $capability  The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug   The slug name to refer to this menu by. Should be unique for this menu
+	 *                                          and only include lowercase alphanumeric, dashes, and underscores characters
+	 *                                          to be compatible with sanitize_key().
+	 * @param callable|string|null $callback    Optional. The function to be called to output the content for this page.
+	 * @param int|float            $position    Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_submenu_page( $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -592,13 +612,16 @@ interface Plugins {
 	 * @since 1.5.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_management_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -614,13 +637,16 @@ interface Plugins {
 	 * @since 1.5.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_options_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -636,13 +662,16 @@ interface Plugins {
 	 * @since 2.0.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_theme_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -658,13 +687,16 @@ interface Plugins {
 	 * @since 3.0.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_plugins_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -680,13 +712,16 @@ interface Plugins {
 	 * @since 2.1.3
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_users_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -702,13 +737,16 @@ interface Plugins {
 	 * @since 2.7.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_dashboard_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -724,13 +762,16 @@ interface Plugins {
 	 * @since 2.7.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_posts_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -746,13 +787,16 @@ interface Plugins {
 	 * @since 2.7.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_media_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -768,13 +812,16 @@ interface Plugins {
 	 * @since 2.7.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_links_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -790,13 +837,16 @@ interface Plugins {
 	 * @since 2.7.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_pages_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -812,13 +862,16 @@ interface Plugins {
 	 * @since 2.7.0
 	 * @since 5.3.0 Added the `$position` parameter.
 	 *
-	 * @param string   $page_title The text to be displayed in the title tags of the page when the menu is selected.
-	 * @param string   $menu_title The text to be used for the menu.
-	 * @param string   $capability The capability required for this menu to be displayed to the user.
-	 * @param string   $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
-	 * @param callable $callback   Optional. The function to be called to output the content for this page.
-	 * @param int      $position   Optional. The position in the menu order this item should appear.
+	 * @param string               $page_title The text to be displayed in the title tags of the page when the menu is selected.
+	 * @param string               $menu_title The text to be used for the menu.
+	 * @param string               $capability The capability required for this menu to be displayed to the user.
+	 * @param string               $menu_slug  The slug name to refer to this menu by (should be unique for this menu).
+	 * @param callable|string|null $callback   Optional. The function to be called to output the content for this page.
+	 * @param int                  $position   Optional. The position in the menu order this item should appear.
 	 * @return string|false The resulting page's hook_suffix, or false if the user does not have the capability required.
+	 *
+	 * @phpstan-param non-falsy-string            $menu_slug
+	 * @phpstan-param ''|(callable(): mixed)|null $callback
 	 */
 	public function add_comments_page( $page_title, $menu_title, $capability, $menu_slug, $callback = '', $position = null );
 
@@ -933,6 +986,8 @@ interface Plugins {
 	 * @param string $parent_page The slug name for the parent menu (or the file name of a standard
 	 *                            WordPress admin page).
 	 * @return string Hook name for the plugin page.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function get_plugin_page_hookname( $plugin_page, $parent_page );
 
@@ -941,17 +996,17 @@ interface Plugins {
 	 *
 	 * @since 1.5.0
 	 *
-	 * @global string $pagenow            The filename of the current screen.
-	 * @global array  $menu
-	 * @global array  $submenu
-	 * @global array  $_wp_menu_nopriv
-	 * @global array  $_wp_submenu_nopriv
-	 * @global string $plugin_page
-	 * @global array  $_registered_pages
+	 * @global string                             $pagenow            The filename of the current screen.
+	 * @global array                              $menu               The top-level admin menu items.
+	 * @global array                              $submenu            The admin submenu items, keyed by parent slug.
+	 * @global array<string, true>                $_wp_menu_nopriv    Array of top-level menu slugs the current user cannot access.
+	 * @global array<string, array<string, true>> $_wp_submenu_nopriv Array of submenu slugs the current user cannot access, keyed by parent slug.
+	 * @global string|null                        $plugin_page        The plugin page slug being loaded.
+	 * @global array<string, true>                $_registered_pages  Array of all registered admin page hooks.
 	 *
 	 * @return bool True if the current user can access the admin page, false otherwise.
 	 */
-	public function user_can_access_admin_page();
+	public function user_can_access_admin_page(): bool;
 
 	/**
 	 * Refreshes the value of the allowed options list available via the 'allowed_options' hook.
@@ -1242,15 +1297,15 @@ interface Plugins {
 	 * @since 6.5.0
 	 *
 	 * @param string       $name           Plugin name.
-	 * @param array|object $data           {
+	 * @param array|object $data {
 	 *     An array or object of plugin data. Can be retrieved from the API.
 	 *
 	 *     @type string   $slug             The plugin slug.
 	 *     @type string[] $requires_plugins An array of plugin dependency slugs.
 	 *     @type string   $version          The plugin's version string. Used when getting the install status.
 	 * }
-	 * @param bool         $compatible_php   The result of a PHP compatibility check.
-	 * @param bool         $compatible_wp    The result of a WP compatibility check.
+	 * @param bool         $compatible_php The result of a PHP compatibility check.
+	 * @param bool         $compatible_wp  The result of a WP compatibility check.
 	 * @return string The markup for the dependency row button. An empty string if the user does not have capabilities.
 	 */
 	public function wp_get_plugin_action_button( $name, $data, $compatible_php, $compatible_wp );

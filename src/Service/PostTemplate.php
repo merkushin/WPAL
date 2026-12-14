@@ -105,6 +105,8 @@ interface PostTemplate {
 	 * @param bool             $translate Whether to translate the time string. Default false.
 	 * @return string|int|false Formatted date string or Unix timestamp if `$format` is 'U' or 'G'.
 	 *                          False on failure.
+	 *
+	 * @phpstan-return ( $format is 'U'|'G' ? int|false : string|false )
 	 */
 	public function get_post_modified_time( $format = 'U', $gmt = false, $post = null, $translate = false );
 
@@ -130,6 +132,22 @@ interface PostTemplate {
 	 * @param bool             $translate Whether to translate the time string. Default false.
 	 * @return string|int|false Formatted date string or Unix timestamp if `$format` is 'U' or 'G'.
 	 *                          False on failure.
+	 *
+	 * @phpstan-return (
+	 *     $format is 'U'|'G' ? int|false : (
+	 *     $format is 'w' ? '0'|'1'|'2'|'3'|'4'|'5'|'6'|false : (
+	 *     $format is 'N' ? '1'|'2'|'3'|'4'|'5'|'6'|'7'|false : (
+	 *     $format is 'L'|'I' ? '0'|'1'|false : (
+	 *     $format is 't' ? '28'|'29'|'30'|'31'|false : (
+	 *     $format is 'm'|'h' ? '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12'|false : (
+	 *     $format is 'n'|'g' ? '1'|'2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'|'10'|'11'|'12'|false : (
+	 *     $format is 'H' ? '00'|'01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12'|'13'|'14'|'15'|'16'|'17'|'18'|'19'|'20'|'21'|'22'|'23'|false : (
+	 *     $format is 'd' ? '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08'|'09'|'10'|'11'|'12'|'13'|'14'|'15'|'16'|'17'|'18'|'19'|'20'|'21'|'22'|'23'|'24'|'25'|'26'|'27'|'28'|'29'|'30'|'31'|false : (
+	 *     $format is 'j' ? '1'|'2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'|'10'|'11'|'12'|'13'|'14'|'15'|'16'|'17'|'18'|'19'|'20'|'21'|'22'|'23'|'24'|'25'|'26'|'27'|'28'|'29'|'30'|'31'|false : (
+	 *     $format is 'z'|'W'|'o'|'Y'|'y'|'B'|'i'|'s'|'u'|'v'|'Z' ? numeric-string|false :
+	 *     string|false
+	 *     ) ) ) ) ) ) ) ) ) )
+	 * )
 	 */
 	public function get_post_time( $format = 'U', $gmt = false, $post = null, $translate = false );
 
@@ -179,6 +197,8 @@ interface PostTemplate {
 	 * @param string           $format Optional. PHP date format. Defaults to the 'date_format' option.
 	 * @param int|WP_Post|null $post   Optional. Post ID or WP_Post object. Default current post.
 	 * @return string|int|false Date the current post was written. False on failure.
+	 *
+	 * @phpstan-return ( $format is 'U'|'G' ? int|false : string|false )
 	 */
 	public function get_the_date( $format = '', $post = null );
 
@@ -225,6 +245,8 @@ interface PostTemplate {
 	 * @param string           $format Optional. PHP date format. Defaults to the 'date_format' option.
 	 * @param int|WP_Post|null $post   Optional. Post ID or WP_Post object. Default current post.
 	 * @return string|int|false Date the current post was modified. False on failure.
+	 *
+	 * @phpstan-return ( $format is 'U'|'G' ? int|false : string|false )
 	 */
 	public function get_the_modified_date( $format = '', $post = null );
 
@@ -239,6 +261,8 @@ interface PostTemplate {
 	 *                                 Defaults to the 'time_format' option.
 	 * @param int|WP_Post|null $post   Optional. Post ID or WP_Post object. Default current post.
 	 * @return string|int|false Formatted date string or Unix timestamp. False on failure.
+	 *
+	 * @phpstan-return ( $format is 'U'|'G' ? int|false : string|false )
 	 */
 	public function get_the_modified_time( $format = '', $post = null );
 
@@ -263,6 +287,8 @@ interface PostTemplate {
 	 * @param int|WP_Post|null $post   Post ID or post object. Default is global `$post` object.
 	 * @return string|int|false Formatted date string or Unix timestamp if `$format` is 'U' or 'G'.
 	 *                          False on failure.
+	 *
+	 * @phpstan-return ( $format is 'U'|'G' ? int|false : string|false )
 	 */
 	public function get_the_time( $format = '', $post = null );
 
@@ -341,8 +367,11 @@ interface PostTemplate {
 	 * @since 1.5.0
 	 *
 	 * @param string $key Meta data key name.
-	 * @return array|string|false Array of values, or single value if only one element exists.
-	 *                            False if the key does not exist.
+	 * @return string[]|string|false Array of values, or single value if only one element exists.
+	 *                               False if the key does not exist.
+	 *                               Values are always strings, as described for {@see get_post_custom()}.
+	 *
+	 * @phpstan-return list<string>|string|false
 	 */
 	public function post_custom( $key = '' );
 
@@ -374,7 +403,9 @@ interface PostTemplate {
 	 * @param int|WP_Post $post       Optional. Post ID or post object.
 	 * @param bool        $fullsize   Optional. Whether to use full size. Default false.
 	 * @param bool        $deprecated Deprecated. Not used.
-	 * @param bool        $permalink Optional. Whether to include permalink. Default false.
+	 * @param bool        $permalink  Optional. Whether to include permalink. Default false.
+	 *
+	 * @phpstan-param false $deprecated
 	 */
 	public function the_attachment_link( $post = 0, $fullsize = false, $deprecated = false, $permalink = false );
 
@@ -409,7 +440,9 @@ interface PostTemplate {
 	 * @param string $before  Optional. Output before the date. Default empty.
 	 * @param string $after   Optional. Output after the date. Default empty.
 	 * @param bool   $display Optional. Whether to echo the date or return it. Default true.
-	 * @return string|null String if retrieving.
+	 * @return string|void The date when `$display` is false, or an empty string when the post's
+	 *                     date matches the previously output one. Nothing otherwise.
+	 * @phpstan-return ( $display is true ? void : string )
 	 */
 	public function the_date( $format = '', $before = '', $after = '', $display = true );
 
@@ -458,7 +491,8 @@ interface PostTemplate {
 	 * @param string $before  Optional. Output before the date. Default empty.
 	 * @param string $after   Optional. Output after the date. Default empty.
 	 * @param bool   $display Optional. Whether to echo the date or return it. Default true.
-	 * @return string|null String if retrieving.
+	 * @return string|void The modified date when `$display` is false, nothing otherwise.
+	 * @phpstan-return ( $display is true ? void : string )
 	 */
 	public function the_modified_date( $format = '', $before = '', $after = '', $display = true );
 
@@ -492,8 +526,9 @@ interface PostTemplate {
 	 * @param string $before  Optional. Markup to prepend to the title. Default empty.
 	 * @param string $after   Optional. Markup to append to the title. Default empty.
 	 * @param bool   $display Optional. Whether to echo or return the title. Default true for echo.
-	 * @return void|string Void if `$display` argument is true or the title is empty,
-	 *                     current post title if `$display` is false.
+	 * @return string|null|void Current post title when `$display` is false, null when the
+	 *                          title is empty. Nothing otherwise.
+	 * @phpstan-return ( $display is true ? void : string|null )
 	 */
 	public function the_title( $before = '', $after = '', $display = true );
 
@@ -517,7 +552,13 @@ interface PostTemplate {
 	 *     @type bool    $echo   Whether to echo or return the title. Default true for echo.
 	 *     @type WP_Post $post   Current post object to retrieve the title for.
 	 * }
-	 * @return void|string Void if 'echo' argument is true, the title attribute if 'echo' is false.
+	 * @return string|null|void The title attribute when 'echo' is false, null when the title
+	 *                          is empty. Nothing otherwise.
+	 * @phpstan-return (
+	 *     $args is array{ echo: false|0|''|'0', ... }
+	 *         ? string|null
+	 *         : ( $args is ''|'0'|array ? void : string|null )
+	 * )
 	 */
 	public function the_title_attribute( $args = '' );
 
@@ -525,6 +566,7 @@ interface PostTemplate {
 	 * Displays the localized weekday for the post.
 	 *
 	 * @since 0.71
+	 * @since 7.2.0 Passes an empty string to the filter instead of 'Sunday' if the post date is invalid.
 	 *
 	 * @global WP_Locale $wp_locale WordPress date and time locale object.
 	 */
@@ -537,6 +579,7 @@ interface PostTemplate {
 	 * the previous one output.
 	 *
 	 * @since 0.71
+	 * @since 7.2.0 Outputs nothing instead of 'Sunday' if the post date is invalid.
 	 *
 	 * @global WP_Locale $wp_locale       WordPress date and time locale object.
 	 * @global string    $currentday      The day of the current post in the loop.
@@ -631,6 +674,7 @@ interface PostTemplate {
 	 *
 	 * @since 1.5.0
 	 * @since 4.7.0 Added the `item_spacing` argument.
+	 * @since 7.2.0 The `exclude` argument now accepts an array of page IDs (a comma-separated list string of IDs remains supported).
 	 *
 	 * @see get_pages()
 	 *
@@ -639,33 +683,38 @@ interface PostTemplate {
 	 * @param array|string $args {
 	 *     Optional. Array or string of arguments to generate a list of pages. See get_pages() for additional arguments.
 	 *
-	 *     @type int          $child_of     Display only the sub-pages of a single page by ID. Default 0 (all pages).
-	 *     @type string       $authors      Comma-separated list of author IDs. Default empty (all authors).
-	 *     @type string       $date_format  PHP date format to use for the listed pages. Relies on the 'show_date' parameter.
-	 *                                      Default is the value of 'date_format' option.
-	 *     @type int          $depth        Number of levels in the hierarchy of pages to include in the generated list.
-	 *                                      Accepts -1 (any depth), 0 (all pages), 1 (top-level pages only), and n (pages to
-	 *                                      the given n depth). Default 0.
-	 *     @type bool         $echo         Whether or not to echo the list of pages. Default true.
-	 *     @type string       $exclude      Comma-separated list of page IDs to exclude. Default empty.
-	 *     @type array        $include      Comma-separated list of page IDs to include. Default empty.
-	 *     @type string       $link_after   Text or HTML to follow the page link label. Default null.
-	 *     @type string       $link_before  Text or HTML to precede the page link label. Default null.
-	 *     @type string       $post_type    Post type to query for. Default 'page'.
-	 *     @type string|array $post_status  Comma-separated list or array of post statuses to include. Default 'publish'.
-	 *     @type string       $show_date    Whether to display the page publish or modified date for each page. Accepts
-	 *                                      'modified' or any other value. An empty value hides the date. Default empty.
-	 *     @type string       $sort_column  Comma-separated list of column names to sort the pages by. Accepts 'post_author',
-	 *                                      'post_date', 'post_title', 'post_name', 'post_modified', 'post_modified_gmt',
-	 *                                      'menu_order', 'post_parent', 'ID', 'rand', or 'comment_count'. Default 'post_title'.
-	 *     @type string       $title_li     List heading. Passing a null or empty value will result in no heading, and the list
-	 *                                      will not be wrapped with unordered list `<ul>` tags. Default 'Pages'.
-	 *     @type string       $item_spacing Whether to preserve whitespace within the menu's HTML. Accepts 'preserve' or 'discard'.
-	 *                                      Default 'preserve'.
-	 *     @type Walker       $walker       Walker instance to use for listing pages. Default empty which results in a
-	 *                                      Walker_Page instance being used.
+	 *     @type int               $child_of     Display only the sub-pages of a single page by ID. Default 0 (all pages).
+	 *     @type string            $authors      Comma-separated list of author IDs. Default empty (all authors).
+	 *     @type string            $date_format  PHP date format to use for the listed pages. Relies on the 'show_date' parameter.
+	 *                                           Default is the value of 'date_format' option.
+	 *     @type int               $depth        Number of levels in the hierarchy of pages to include in the generated list.
+	 *                                           Accepts -1 (any depth), 0 (all pages), 1 (top-level pages only), and n (pages to
+	 *                                           the given n depth). Default 0.
+	 *     @type bool              $echo         Whether or not to echo the list of pages. Default true.
+	 *     @type int[]             $exclude      Array of page IDs to exclude. Default empty array.
+	 *     @type int[]             $include      Array of page IDs to include. Default empty array.
+	 *     @type string            $link_after   Text or HTML to follow the page link label. Default null.
+	 *     @type string            $link_before  Text or HTML to precede the page link label. Default null.
+	 *     @type string            $post_type    Post type to query for. Default 'page'.
+	 *     @type string|array      $post_status  Comma-separated list or array of post statuses to include. Default 'publish'.
+	 *     @type string            $show_date    Whether to display the page publish or modified date for each page. Accepts
+	 *                                           'modified' or any other value. An empty value hides the date. Default empty.
+	 *     @type string            $sort_column  Comma-separated list of column names to sort the pages by. Accepts 'post_author',
+	 *                                           'post_date', 'post_title', 'post_name', 'post_modified', 'post_modified_gmt',
+	 *                                           'menu_order', 'post_parent', 'ID', 'rand', or 'comment_count'. Default 'post_title'.
+	 *     @type string|false|null $title_li     List heading. Passing a null or empty value will result in no heading, and the list
+	 *                                           will not be wrapped with unordered list `<ul>` tags. Default 'Pages'.
+	 *     @type string            $item_spacing Whether to preserve whitespace within the menu's HTML. Accepts 'preserve' or 'discard'.
+	 *                                           Default 'preserve'.
+	 *     @type Walker            $walker       Walker instance to use for listing pages. Default empty which results in a
+	 *                                           Walker_Page instance being used.
 	 * }
-	 * @return void|string Void if 'echo' argument is true, HTML list of pages if 'echo' is false.
+	 * @return string|void HTML list of pages if 'echo' is false, nothing otherwise.
+	 * @phpstan-return (
+	 *     $args is array{ echo: false|0|''|'0', ... }
+	 *         ? string
+	 *         : ( $args is ''|'0'|array ? void : string|null )
+	 * )
 	 */
 	public function wp_list_pages( $args = '' );
 
@@ -691,6 +740,7 @@ interface PostTemplate {
 	 * @since 2.7.0
 	 * @since 4.4.0 Added `menu_id`, `container`, `before`, `after`, and `walker` arguments.
 	 * @since 4.7.0 Added the `item_spacing` argument.
+	 * @since 7.2.0 The `exclude` argument now accepts an array of page IDs (a comma-separated list string of IDs remains supported).
 	 *
 	 * @param array|string $args {
 	 *     Optional. Array or string of arguments to generate a page menu. See wp_list_pages() for additional arguments.
@@ -713,7 +763,12 @@ interface PostTemplate {
 	 *     @type Walker          $walker       Walker instance to use for listing pages. Default empty which results in a
 	 *                                         Walker_Page instance being used.
 	 * }
-	 * @return void|string Void if 'echo' argument is true, HTML menu if 'echo' is false.
+	 * @return string|void HTML menu if 'echo' is false, nothing otherwise.
+	 * @phpstan-return (
+	 *     $args is array{ echo: false|0|''|'0', ... }
+	 *         ? string
+	 *         : ( $args is ''|'0'|array ? void : string|null )
+	 * )
 	 */
 	public function wp_page_menu( $args = array() );
 

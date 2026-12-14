@@ -33,6 +33,8 @@ interface Auth {
 	 *
 	 * @param string $message The message to hash.
 	 * @return string The hash of the message.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function wp_fast_hash( string $message ): string;
 
@@ -286,12 +288,14 @@ interface Auth {
 	 * @since 2.0.3
 	 * @since 6.8.0 The `$algo` parameter was added.
 	 *
-	 * @throws InvalidArgumentException if the hashing algorithm is not supported.
+	 * @throws InvalidArgumentException If the hashing algorithm is not supported.
 	 *
 	 * @param string $data   Plain text to hash.
 	 * @param string $scheme Authentication scheme (auth, secure_auth, logged_in, nonce).
 	 * @param string $algo   Hashing algorithm to use. Default: 'md5'.
 	 * @return string Hash of $data.
+	 *
+	 * @phpstan-return lowercase-string&non-falsy-string
 	 */
 	public function wp_hash( $data, $scheme = 'auth', $algo = 'md5' );
 }

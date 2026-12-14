@@ -35,7 +35,13 @@ interface Search {
 	 *                              multiple search forms on the same page and improve
 	 *                              accessibility. Default empty.
 	 * }
-	 * @return void|string Void if 'echo' argument is true, search form HTML if 'echo' is false.
+	 * @return string|void Search form HTML if 'echo' is false, nothing otherwise.
+	 * @phpstan-param array<string, mixed>|bool $args
+	 * @phpstan-return (
+	 *     $args is array{ echo: false|0|''|'0', ... }
+	 *         ? string
+	 *         : ( $args is false|0|''|'0' ? string : void )
+	 * )
 	 */
 	public function get_search_form( $args = array() );
 

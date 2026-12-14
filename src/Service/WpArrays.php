@@ -8,7 +8,7 @@ final class WpArrays implements Arrays {
 	/**
 	 * @inheritDoc
 	 */
-	public function wp_parse_args( $args, $defaults = array() ) {
+	public function wp_parse_args( $args, $defaults = array() ): array {
 		return wp_parse_args( $args, $defaults );
 	}
 
@@ -36,7 +36,7 @@ final class WpArrays implements Arrays {
 	/**
 	 * @inheritDoc
 	 */
-	public function wp_array_slice_assoc( $input_array, $keys ) {
+	public function wp_array_slice_assoc( $input_array, $keys ): array {
 		return wp_array_slice_assoc( $input_array, $keys );
 	}
 
@@ -64,7 +64,7 @@ final class WpArrays implements Arrays {
 	/**
 	 * @inheritDoc
 	 */
-	public function wp_list_filter( $input_list, $args = array(), $operator = 'AND' ) {
+	public function wp_list_filter( $input_list, $args = array(), $operator = 'and' ) {
 		return wp_list_filter( $input_list, $args, $operator );
 	}
 

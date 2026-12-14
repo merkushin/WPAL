@@ -37,11 +37,28 @@ interface Meta {
 	 *               or if `$meta_type` is not specified.
 	 *               An empty array if a valid but non-existing object ID is passed and `$single` is false.
 	 *               An empty string if a valid but non-existing object ID is passed and `$single` is true.
+	 *               The same empty array or empty string if `$meta_type` has no metadata table, in which
+	 *               case there is no cache to return even when `$meta_key` is not specified.
 	 *               Note: Non-serialized values are returned as strings:
 	 *               - false values are returned as empty strings ('')
 	 *               - true values are returned as '1'
 	 *               - numbers (both integer and float) are returned as strings
 	 *               Arrays and objects retain their original type.
+	 *               These conversions apply to stored values. A default value registered
+	 *               with {@see register_meta()} is never stored, so it is returned with
+	 *               the type it was registered with, which may be an integer, float, or
+	 *               boolean.
+	 *
+	 * @phpstan-param int|decimal-int-string $object_id
+	 * @phpstan-return (
+	 *     $meta_key is ''|'0'
+	 *         ? ( $single is true
+	 *             ? array<array-key, list<string>>|string|false
+	 *             : array<array-key, list<string>>|false )
+	 *         : ( $single is true
+	 *             ? mixed
+	 *             : list<mixed>|false )
+	 * )
 	 */
 	public function get_metadata( $meta_type, $object_id, $meta_key = '', $single = false );
 
@@ -49,6 +66,7 @@ interface Meta {
 	 * Retrieves raw metadata value for the specified object.
 	 *
 	 * @since 5.5.0
+	 * @since 7.2.0 A cached value that is not an array is now treated as a cache miss.
 	 *
 	 * @param string $meta_type Type of object metadata is for. Accepts 'blog', 'post', 'comment', 'term',
 	 *                          'user', or any other object type with an associated meta table.
@@ -62,6 +80,21 @@ interface Meta {
 	 *               False for an invalid `$object_id` (non-numeric, zero, or negative value),
 	 *               or if `$meta_type` is not specified.
 	 *               Null if the value does not exist.
+	 *               Only stored values are returned. Unlike {@see get_metadata()}, a default
+	 *               registered with {@see register_meta()} is never consulted, so a value is
+	 *               always a string unless it was stored serialized, in which case the array
+	 *               or object retains its original type.
+	 *               When `$meta_key` is not specified, the values are returned exactly as
+	 *               they are held in the object cache, which means they are still serialized.
+	 *
+	 * @phpstan-param int|decimal-int-string $object_id
+	 * @phpstan-return (
+	 *     $meta_key is ''|'0'
+	 *         ? array<array-key, list<string>>|false|null
+	 *         : ( $single is true
+	 *             ? string|array<mixed>|object|false|null
+	 *             : list<string|array<mixed>|object>|false|null )
+	 * )
 	 */
 	public function get_metadata_raw( $meta_type, $object_id, $meta_key = '', $single = false );
 
@@ -81,6 +114,9 @@ interface Meta {
 	 *                          This parameter has no effect if `$meta_key` is not specified. Default false.
 	 * @return mixed An array of default values if `$single` is false.
 	 *               The default value of the meta field if `$single` is true.
+	 *
+	 * @phpstan-param int|decimal-int-string $object_id
+	 * @phpstan-return ( $single is true ? mixed : list<mixed> )
 	 */
 	public function get_metadata_default( $meta_type, $object_id, $meta_key, $single = false );
 
@@ -147,7 +183,9 @@ interface Meta {
 	 *
 	 * @param string $meta_type  Type of object metadata is for. Accepts 'blog', 'post', 'comment', 'term',
 	 *                           'user', or any other object type with an associated meta table.
-	 * @param int    $object_id  ID of the object metadata is for.
+	 * @param int    $object_id  ID of the object metadata is for. Pass 0 when `$delete_all` is true.
+	 *                           The value no longer selects the rows to delete, but is still passed
+	 *                           on to the hooks fired below.
 	 * @param string $meta_key   Metadata key.
 	 * @param mixed  $meta_value Optional. Metadata value. Must be serializable if non-scalar.
 	 *                           If specified, only delete metadata entries with this value.
@@ -160,6 +198,8 @@ interface Meta {
 	 *                           ignoring the specified object_id. Otherwise, only delete
 	 *                           matching metadata entries for the specified object_id. Default false.
 	 * @return bool True on successful delete, false on failure.
+	 *
+	 * @phpstan-param non-negative-int $object_id
 	 */
 	public function delete_metadata( $meta_type, $object_id, $meta_key, $meta_value = '', $delete_all = false );
 
@@ -167,6 +207,7 @@ interface Meta {
 	 * Determines if a meta field with the given key exists for the given object ID.
 	 *
 	 * @since 3.3.0
+	 * @since 7.2.0 A cached value that is not an array is now treated as a cache miss.
 	 *
 	 * @param string $meta_type Type of object metadata is for. Accepts 'blog', 'post', 'comment', 'term',
 	 *                          'user', or any other object type with an associated meta table.
@@ -183,9 +224,9 @@ interface Meta {
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
-	 * @param string $meta_type Type of object metadata is for. Accepts 'blog', 'post', 'comment', 'term',
-	 *                          'user', or any other object type with an associated meta table.
-	 * @param int    $meta_id   ID for a specific meta row.
+	 * @param string     $meta_type Type of object metadata is for. Accepts 'blog', 'post', 'comment', 'term',
+	 *                              'user', or any other object type with an associated meta table.
+	 * @param int|string $meta_id   ID for a specific meta row.
 	 * @return stdClass|false {
 	 *     Metadata object, or boolean `false` if the metadata doesn't exist.
 	 *
@@ -199,6 +240,8 @@ interface Meta {
 	 *     @type string $term_id    Optional. The object ID when the meta type is 'term'.
 	 *     @type string $user_id    Optional. The object ID when the meta type is 'user'.
 	 * }
+	 *
+	 * @phpstan-param int|decimal-int-string $meta_id
 	 */
 	public function get_metadata_by_mid( $meta_type, $meta_id );
 
@@ -211,10 +254,12 @@ interface Meta {
 	 *
 	 * @param string       $meta_type  Type of object metadata is for. Accepts 'blog', 'post', 'comment', 'term',
 	 *                                 'user', or any other object type with an associated meta table.
-	 * @param int          $meta_id    ID for a specific meta row.
+	 * @param int|string   $meta_id    ID for a specific meta row.
 	 * @param string       $meta_value Metadata value. Must be serializable if non-scalar.
 	 * @param string|false $meta_key   Optional. You can provide a meta key to update it. Default false.
 	 * @return bool True on successful update, false on failure.
+	 *
+	 * @phpstan-param int|decimal-int-string $meta_id
 	 */
 	public function update_metadata_by_mid( $meta_type, $meta_id, $meta_value, $meta_key = false );
 
@@ -225,10 +270,12 @@ interface Meta {
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
-	 * @param string $meta_type Type of object metadata is for. Accepts 'blog', 'post', 'comment', 'term',
-	 *                          'user', or any other object type with an associated meta table.
-	 * @param int    $meta_id   ID for a specific meta row.
+	 * @param string     $meta_type Type of object metadata is for. Accepts 'blog', 'post', 'comment', 'term',
+	 *                              'user', or any other object type with an associated meta table.
+	 * @param int|string $meta_id   ID for a specific meta row.
 	 * @return bool True on successful delete, false on failure.
+	 *
+	 * @phpstan-param int|decimal-int-string $meta_id
 	 */
 	public function delete_metadata_by_mid( $meta_type, $meta_id );
 
@@ -236,6 +283,7 @@ interface Meta {
 	 * Updates the metadata cache for the specified objects.
 	 *
 	 * @since 2.9.0
+	 * @since 7.2.0 A cached value that is not an array is now treated as a cache miss.
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
@@ -354,10 +402,12 @@ interface Meta {
 	 *     @type bool       $revisions_enabled Whether to enable revisions support for this meta_key. Can only be used when the
 	 *                                         object type is 'post'.
 	 * }
-	 * @param string|array $deprecated Deprecated. Use `$args` instead.
+	 * @param string|array $deprecated  Deprecated. Use `$args` instead.
 	 * @return bool True if the meta key was successfully registered in the global array, false if not.
 	 *              Registering a meta key with distinct sanitize and auth callbacks will fire those callbacks,
 	 *              but will not add to the global registry.
+	 *
+	 * @phpstan-param null $deprecated
 	 */
 	public function register_meta( $object_type, $meta_key, $args, $deprecated = null );
 
@@ -429,6 +479,7 @@ interface Meta {
 	 * Returns the object subtype for a given object ID of a specific type.
 	 *
 	 * @since 4.9.8
+	 * @since 7.2.0 Added support for 'blog' object type in multisite.
 	 *
 	 * @param string $object_type Type of object metadata is for. Accepts 'blog', 'post', 'comment', 'term',
 	 *                            'user', or any other object type with an associated meta table.

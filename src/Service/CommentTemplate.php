@@ -131,7 +131,8 @@ interface CommentTemplate {
 	 * @param int|WP_Post     $post      Optional. Post ID or WP_Post object. Default current post.
 	 * @param bool            $display   Optional. Whether to print or return the output.
 	 *                                   Default true.
-	 * @return void|string Void if `$display` argument is true, comment classes if `$display` is false.
+	 * @return string|void Comment classes if `$display` is false, nothing otherwise.
+	 * @phpstan-return ( $display is true ? void : string )
 	 */
 	public function comment_class( $css_class = '', $comment = null, $post = null, $display = true );
 
@@ -337,6 +338,9 @@ interface CommentTemplate {
 	 *
 	 * @param string $deprecated   Not Used.
 	 * @param string $deprecated_2 Not Used.
+	 *
+	 * @phpstan-param '' $deprecated
+	 * @phpstan-param '' $deprecated_2
 	 */
 	public function comments_link( $deprecated = '', $deprecated_2 = '' );
 
@@ -572,7 +576,10 @@ interface CommentTemplate {
 	 * @param string         $format     Optional. PHP date format. Defaults to the 'date_format' option.
 	 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to get the date.
 	 *                                   Default current comment.
-	 * @return string The comment's date.
+	 * @return string|int|false The comment's date. Integer if `$format` is 'U' or 'G', string otherwise.
+	 *                          False on failure.
+	 *
+	 * @phpstan-return ( $format is 'U'|'G' ? int|false : string|false )
 	 */
 	public function get_comment_date( $format = '', $comment_id = 0 );
 
@@ -700,7 +707,10 @@ interface CommentTemplate {
 	 *                                   Default true.
 	 * @param int|WP_Comment $comment_id Optional. WP_Comment or ID of the comment for which to get the time.
 	 *                                   Default current comment.
-	 * @return string The formatted time.
+	 * @return string|int|false The formatted time. Integer if `$format` is 'U' or 'G', string otherwise.
+	 *                          False on failure, or an empty string if the comment does not exist.
+	 *
+	 * @phpstan-return ( $format is 'U'|'G' ? int|false|'' : string|false )
 	 */
 	public function get_comment_time( $format = '', $gmt = false, $translate = true, $comment_id = 0 );
 
@@ -824,6 +834,8 @@ interface CommentTemplate {
 	 * @since 0.71
 	 *
 	 * @param int|string $deprecated Not used (Was $timezone = 0).
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function trackback_rdf( $deprecated = '' );
 
@@ -831,10 +843,16 @@ interface CommentTemplate {
 	 * Displays the current post's trackback URL.
 	 *
 	 * @since 0.71
+	 * @since 2.5.0 Deprecated the `$deprecated_echo` argument.
 	 *
-	 * @param bool $deprecated_echo Not used.
-	 * @return void|string Should only be used to echo the trackback URL, use get_trackback_url()
-	 *                     for the result instead.
+	 * @see get_trackback_url()
+	 *
+	 * @param true $deprecated_echo Deprecated. Use {@see get_trackback_url()}. Echo the URL or
+	 *                              return it. Default true.
+	 * @return string|void The trackback URL when `$deprecated_echo` is false, nothing otherwise.
+	 * @phpstan-return ( $deprecated_echo is true ? void : string )
+	 *
+	 * @phpstan-ignore conditionalType.alwaysTrue (Typed `true` to flag the deprecated argument.)
 	 */
 	public function trackback_url( $deprecated_echo = true );
 
@@ -893,8 +911,13 @@ interface CommentTemplate {
 	 *     @type bool     $echo              Whether to echo the output or return it. Default true.
 	 * }
 	 * @param WP_Comment[] $comments Optional. Array of WP_Comment objects. Default null.
-	 * @return void|string Void if 'echo' argument is true, or no comments to list.
-	 *                     Otherwise, HTML list of comments.
+	 * @return string|null|void HTML list of comments when 'echo' is false, null when there are
+	 *                          no comments to list. Nothing otherwise.
+	 * @phpstan-return (
+	 *     $args is array{ echo: false|0|''|'0', ... }
+	 *         ? string|null
+	 *         : ( $args is ''|'0'|array ? void : string|null )
+	 * )
 	 */
 	public function wp_list_comments( $args = array(), $comments = null );
 }

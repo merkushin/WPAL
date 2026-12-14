@@ -402,6 +402,8 @@ interface MultisiteUsers {
 	 * @param WP_Site|int $blog_id    The new site's object or ID.
 	 * @param string      $deprecated Not used.
 	 * @return bool
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function newblog_notify_siteadmin( $blog_id, $deprecated = '' );
 

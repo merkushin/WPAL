@@ -20,6 +20,8 @@ interface Shortcodes {
 	 *
 	 * @param string $tag An HTML tag name. Example: 'video'.
 	 * @return string Tag RegEx.
+	 *
+	 * @phpstan-return ( $tag is ''|'0' ? '' : non-falsy-string )
 	 */
 	public function get_tag_regex( $tag );
 
@@ -41,6 +43,8 @@ interface Shortcodes {
 	 *                           including an array of attributes (`$atts`), the shortcode content
 	 *                           or null if not set (`$content`), and finally the shortcode tag
 	 *                           itself (`$shortcode_tag`), in that order.
+	 *
+	 * @phpstan-param non-empty-string $tag
 	 */
 	public function add_shortcode( $tag, $callback );
 
@@ -76,6 +80,8 @@ interface Shortcodes {
 	 *
 	 * @param string $tag Shortcode tag to check.
 	 * @return bool Whether the given shortcode exists.
+	 *
+	 * @phpstan-assert-if-true =non-empty-string $tag
 	 */
 	public function shortcode_exists( $tag );
 
@@ -89,6 +95,10 @@ interface Shortcodes {
 	 * @param string $content Content to search for shortcodes.
 	 * @param string $tag     Shortcode tag to check.
 	 * @return bool Whether the passed content contains the given shortcode.
+	 *
+	 * @phpstan-assert-if-true =non-falsy-string $content
+	 * @phpstan-assert-if-true =non-empty-string $tag
+	 * @phpstan-return ( $tag is '' ? false : ( $content is empty ? false : bool ) )
 	 */
 	public function has_shortcode( $content, $tag );
 
@@ -228,6 +238,8 @@ interface Shortcodes {
 	 *
 	 * @param array $tagnames Optional. List of shortcodes to find. Defaults to all registered shortcodes.
 	 * @return string The shortcode search regular expression.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function get_shortcode_regex( $tagnames = null );
 
@@ -237,6 +249,8 @@ interface Shortcodes {
 	 * @since 4.4.0
 	 *
 	 * @return string The shortcode attribute regular expression.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function get_shortcode_atts_regex();
 

@@ -89,6 +89,8 @@ interface BlockBindings {
 	 *     @type string[] $uses_context       Optional. Array of values to add to block `uses_context` needed by the source.
 	 * }
 	 * @return WP_Block_Bindings_Source|false Source when the registration was successful, or `false` on failure.
+	 *
+	 * @phpstan-param lowercase-string&non-falsy-string $source_name
 	 */
 	public function register_block_bindings_source( string $source_name, array $source_properties );
 
@@ -126,6 +128,7 @@ interface BlockBindings {
 	 *
 	 * @since 6.9.0
 	 * @since 7.1.0 Added support for the List Item block.
+	 * @since 7.2.0 Added support for the Icon block.
 	 *
 	 * @param string $block_type The block type whose supported attributes are being retrieved.
 	 * @return array The list of block attributes that are supported by block bindings.

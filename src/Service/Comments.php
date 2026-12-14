@@ -151,6 +151,7 @@ interface Comments {
 	 * @since 1.5.0
 	 * @since 4.7.0 Replaced caching the modified date in a local static variable
 	 *              with the Object Cache API.
+	 * @since 7.2.0 The 'note' and 'reaction' comment types are excluded from the query.
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
@@ -223,6 +224,8 @@ interface Comments {
 	 *                           rows will only be removed that match the value.
 	 *                           Must be serializable if non-scalar. Default empty string.
 	 * @return bool True on success, false on failure.
+	 *
+	 * @phpstan-param positive-int $comment_id
 	 */
 	public function delete_comment_meta( $comment_id, $meta_key, $meta_value = '' );
 
@@ -249,7 +252,19 @@ interface Comments {
 	 *               - true values are returned as '1'
 	 *               - numbers are returned as strings
 	 *               Arrays and objects retain their original type.
-	 * @phpstan-param int|numeric-string $comment_id
+	 *               These conversions apply to stored values. A default value registered
+	 *               with {@see register_meta()} is never stored, so it is returned with
+	 *               the type it was registered with, which may be an integer, float, or
+	 *               boolean.
+	 *
+	 * @phpstan-param int|decimal-int-string $comment_id
+	 * @phpstan-return (
+	 *     $key is ''|'0'
+	 *         ? array<array-key, list<string>>|false
+	 *         : ( $single is true
+	 *             ? mixed
+	 *             : list<mixed>|false )
+	 * )
 	 */
 	public function get_comment_meta( $comment_id, $key = '', $single = false );
 
@@ -327,7 +342,8 @@ interface Comments {
 	 *                           returning a WP_Error object, rather than executing wp_die().
 	 *                           Default false.
 	 * @return int|string|WP_Error Allowed comments return the approval status (0|1|'spam'|'trash').
-	 *                             If `$wp_error` is true, disallowed comments return a WP_Error.
+	 *                             WP_Error if the comment is a duplicate or a flood and `$wp_error`
+	 *                             is true, or if the {@see 'pre_comment_approved'} filter returns one.
 	 */
 	public function wp_allow_comment( $commentdata, $wp_error = false );
 
@@ -488,6 +504,8 @@ interface Comments {
 	 * post ID available.
 	 *
 	 * @since 2.0.0
+	 * @since 7.2.0 A note's reactions are deleted along with it, rather than
+	 *              being reparented.
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
@@ -504,6 +522,8 @@ interface Comments {
 	 *
 	 * @since 2.9.0
 	 * @since 6.9.0 Any child notes are deleted when deleting a note.
+	 * @since 7.2.0 A note's reactions are trashed along with it.
+	 * @since 7.2.0 The child notes trashed along with a note are recorded, so that they can be restored with it.
 	 *
 	 * @param int|WP_Comment $comment_id Comment ID or WP_Comment object.
 	 * @return bool True on success, false on failure.
@@ -514,6 +534,7 @@ interface Comments {
 	 * Removes a comment from the Trash
 	 *
 	 * @since 2.9.0
+	 * @since 7.2.0 Any child notes trashed along with a note are restored when restoring the note.
 	 *
 	 * @param int|WP_Comment $comment_id Comment ID or WP_Comment object.
 	 * @return bool True on success, false on failure.
@@ -746,7 +767,7 @@ interface Comments {
 	 * Sets the status of a comment.
 	 *
 	 * The {@see 'wp_set_comment_status'} action is called after the comment is handled.
-	 * If the comment status is not in the list, then false is returned.
+	 * If the comment status is not in the list, then false is returned, even when `$wp_error` is true.
 	 *
 	 * @since 1.0.0
 	 *
@@ -755,7 +776,14 @@ interface Comments {
 	 * @param int|WP_Comment $comment_id     Comment ID or WP_Comment object.
 	 * @param string         $comment_status New comment status, either 'hold', 'approve', 'spam', or 'trash'.
 	 * @param bool           $wp_error       Whether to return a WP_Error object if there is a failure. Default false.
-	 * @return bool|WP_Error True on success, false or WP_Error on failure.
+	 * @return bool|WP_Error True on success, false or WP_Error on failure. False for an invalid
+	 *                       `$comment_status` regardless of `$wp_error`.
+	 *
+	 * @phpstan-return (
+	 *     $wp_error is false
+	 *         ? bool
+	 *         : ( $comment_status is 'hold'|'0'|'approve'|'1'|'spam'|'trash' ? true|WP_Error : bool|WP_Error )
+	 * )
 	 */
 	public function wp_set_comment_status( $comment_id, $comment_status, $wp_error = false );
 
@@ -776,6 +804,8 @@ interface Comments {
 	 * @param bool  $wp_error   Optional. Whether to return a WP_Error on failure. Default false.
 	 * @return int|false|WP_Error The value 1 if the comment was updated, 0 if not updated.
 	 *                            False or a WP_Error object on failure.
+	 *
+	 * @phpstan-return ( $wp_error is false ? int|false : int|WP_Error )
 	 */
 	public function wp_update_comment( $commentarr, $wp_error = false );
 
@@ -841,6 +871,8 @@ interface Comments {
 	 * @param string $url        URL to ping.
 	 * @param string $deprecated Not Used.
 	 * @return string|false String containing URI on success, false on failure.
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function discover_pingback_server_uri( $url, $deprecated = '' );
 
@@ -942,7 +974,7 @@ interface Comments {
 	 * @since 1.2.0
 	 *
 	 * @param string $server Host of blog to connect to.
-	 * @param string $path Path to send the ping.
+	 * @param string $path   Path to send the ping.
 	 */
 	public function weblog_ping( $server = '', $path = '' );
 
@@ -1134,6 +1166,7 @@ interface Comments {
 	 *
 	 * @since 2.3.0
 	 * @since 6.9.0 Exclude the 'note' comment type from the count.
+	 * @since 7.2.0 Exclude the 'reaction' comment type from the count.
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *

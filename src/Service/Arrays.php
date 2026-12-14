@@ -11,26 +11,34 @@ interface Arrays {
 	 * This function is used throughout WordPress to allow for both string or array
 	 * to be merged into another array.
 	 *
+	 * The keys of the returned array are documented as strings, since that is what
+	 * callers mean by them, but they are not promised as such to static analysis.
+	 * Integer keys remain reachable through arguments that are perfectly valid:
+	 * `json_decode( '{"0":"a"}' )` is an object whose properties `get_object_vars()`
+	 * reports under an integer key, and `parse_str()` reads `0=a` as one as well.
+	 *
 	 * @since 2.2.0
 	 * @since 2.3.0 `$args` can now also be an object.
 	 *
-	 * @param string|array|object $args     Value to merge with $defaults.
-	 * @param array               $defaults Optional. Array that serves as the defaults.
-	 *                                      Default empty array.
-	 * @return array Merged user defined values with defaults.
+	 * @param string|array<string, mixed>|object $args     Value to merge with $defaults.
+	 * @param array<string, mixed>               $defaults Optional. Array that serves as the defaults.
+	 *                                                     Default empty array.
+	 * @return array<string, mixed> Merged user defined values with defaults.
+	 * @phpstan-return array<array-key, mixed>
 	 */
-	public function wp_parse_args( $args, $defaults = array() );
+	public function wp_parse_args( $args, $defaults = array() ): array;
 
 	/**
 	 * Converts a comma- or space-separated list of scalar values to an array.
 	 *
 	 * @since 5.1.0
+	 * @since 7.2.0 Added explicit support for passing an integer.
 	 *
-	 * @param mixed[]|string $input_list List of values.
+	 * @param mixed[]|string|int $input_list List of values.
 	 * @return array Array of scalar values. A string is split into a list, while an array
 	 *               keeps its keys, so the result is not necessarily a list.
 	 * @phpstan-return (
-	 *     $input_list is string ? list<string> : (
+	 *     $input_list is string|int ? list<string> : (
 	 *         $input_list is array<string> ? array<string> : array<scalar>
 	 *     )
 	 * )
@@ -41,9 +49,10 @@ interface Arrays {
 	 * Cleans up an array, comma- or space-separated list of IDs.
 	 *
 	 * @since 3.0.0
-	 * @since 5.1.0 Refactored to use wp_parse_list().
+	 * @since 5.1.0 Refactored to use {@see wp_parse_list()}.
+	 * @since 7.2.0 Added explicit support for passing an integer.
 	 *
-	 * @param mixed[]|string $input_list List of IDs.
+	 * @param mixed[]|string|int $input_list List of IDs.
 	 * @return int[] Sanitized array of IDs. May include zero. Keys are preserved
 	 *               from the input and `array_unique()` may leave gaps, so the
 	 *               result is not necessarily a list.
@@ -55,9 +64,10 @@ interface Arrays {
 	 * Cleans up an array, comma- or space-separated list of slugs.
 	 *
 	 * @since 4.7.0
-	 * @since 5.1.0 Refactored to use wp_parse_list().
+	 * @since 5.1.0 Refactored to use {@see wp_parse_list()}.
+	 * @since 7.2.0 Added explicit support for passing an integer.
 	 *
-	 * @param mixed[]|string $input_list List of slugs.
+	 * @param mixed[]|string|int $input_list List of slugs.
 	 * @return string[] Sanitized array of slugs. May include an empty string. Keys
 	 *                  are preserved from the input and `array_unique()` may leave
 	 *                  gaps, so the result is not necessarily a list.
@@ -69,11 +79,17 @@ interface Arrays {
 	 *
 	 * @since 3.1.0
 	 *
-	 * @param array $input_array The original array.
-	 * @param array $keys        The list of keys.
-	 * @return array The array slice.
+	 * @param array<string, mixed> $input_array The original array.
+	 * @param string[]             $keys        The list of keys.
+	 * @return array<string, mixed> The array slice.
+	 *
+	 * @phpstan-template TKey of string
+	 * @phpstan-template TValue
+	 * @phpstan-param array<string, TValue> $input_array
+	 * @phpstan-param array<TKey> $keys
+	 * @phpstan-return array<TKey, TValue>
 	 */
-	public function wp_array_slice_assoc( $input_array, $keys );
+	public function wp_array_slice_assoc( $input_array, $keys ): array;
 
 	/**
 	 * Determines if the variable is a numeric-indexed array.
@@ -100,6 +116,8 @@ interface Arrays {
 	 * @return bool Whether the variable is a list.
 	 *
 	 * @phpstan-assert-if-true array<int, mixed> $data
+	 *
+	 * @phpstan-return ( $data is array<int, mixed> ? true : false )
 	 */
 	public function wp_is_numeric_array( $data ): bool;
 
@@ -122,7 +140,7 @@ interface Arrays {
 	 * Key represents property name, and value represents property value.
 	 *
 	 * If an object has more properties than those specified in arguments,
-	 * that will not disqualify it. When using the 'AND' operator,
+	 * that will not disqualify it. When using the 'and' operator,
 	 * any missing properties will disqualify it.
 	 *
 	 * When using the `$field` argument, this function can also retrieve
@@ -135,13 +153,15 @@ interface Arrays {
 	 * @param array       $input_list An array of objects to filter.
 	 * @param array       $args       Optional. An array of key => value arguments to match
 	 *                                against each object. Default empty array.
-	 * @param string      $operator   Optional. The logical operation to perform. 'AND' means
-	 *                                all elements from the array must match. 'OR' means only
-	 *                                one element needs to match. 'NOT' means no elements may
-	 *                                match. Default 'AND'.
+	 * @param string      $operator   Optional. The logical operation to perform. 'and' means
+	 *                                all elements from the array must match. 'or' means only
+	 *                                one element needs to match. 'not' means no elements may
+	 *                                match. The value is case-insensitive. Default 'and'.
 	 * @param bool|string $field      Optional. A field from the object to place instead
 	 *                                of the entire object. Default false.
 	 * @return array A list of objects or object fields.
+	 *
+	 * @phpstan-param 'and'|'AND'|'or'|'OR'|'not'|'NOT' $operator
 	 */
 	public function wp_filter_object_list( $input_list, $args = array(), $operator = 'and', $field = false );
 
@@ -152,7 +172,7 @@ interface Arrays {
 	 * Key represents property name, and value represents property value.
 	 *
 	 * If an object has more properties than those specified in arguments,
-	 * that will not disqualify it. When using the 'AND' operator,
+	 * that will not disqualify it. When using the 'and' operator,
 	 * any missing properties will disqualify it.
 	 *
 	 * If you want to retrieve a particular field from all matching objects,
@@ -165,13 +185,15 @@ interface Arrays {
 	 * @param array  $input_list An array of objects to filter.
 	 * @param array  $args       Optional. An array of key => value arguments to match
 	 *                           against each object. Default empty array.
-	 * @param string $operator   Optional. The logical operation to perform. 'AND' means
-	 *                           all elements from the array must match. 'OR' means only
-	 *                           one element needs to match. 'NOT' means no elements may
-	 *                           match. Default 'AND'.
+	 * @param string $operator   Optional. The logical operation to perform. 'and' means
+	 *                           all elements from the array must match. 'or' means only
+	 *                           one element needs to match. 'not' means no elements may
+	 *                           match. The value is case-insensitive. Default 'and'.
 	 * @return array Array of found values.
+	 *
+	 * @phpstan-param 'and'|'AND'|'or'|'OR'|'not'|'NOT' $operator
 	 */
-	public function wp_list_filter( $input_list, $args = array(), $operator = 'AND' );
+	public function wp_list_filter( $input_list, $args = array(), $operator = 'and' );
 
 	/**
 	 * Plucks a certain field out of each object or array in an array.

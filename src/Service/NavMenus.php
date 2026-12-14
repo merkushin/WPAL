@@ -39,7 +39,7 @@ interface NavMenus {
 	 *                                                    Default 'menu'.
 	 *     @type string             $menu_id              The ID that is applied to the ul element which forms the menu.
 	 *                                                    Default is the menu slug, incremented.
-	 *     @type string             $container            Whether to wrap the ul, and what to wrap it with.
+	 *     @type string|false       $container            Whether to wrap the ul, and what to wrap it with.
 	 *                                                    Default 'div'.
 	 *     @type string             $container_class      Class that is applied to the container.
 	 *                                                    Default 'menu-{menu slug}-container'.
@@ -77,7 +77,7 @@ interface NavMenus {
 	 * WordPress 3.0.0 so this needs to allow for cases in which the filter is
 	 * called without them.
 	 *
-	 * @see https://core.trac.wordpress.org/ticket/56926
+	 * @link https://core.trac.wordpress.org/ticket/56926
 	 *
 	 * @since 6.2.0
 	 *

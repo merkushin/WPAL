@@ -113,7 +113,7 @@ interface Settings {
 	 *
 	 * @global array $wp_settings_fields Storage array of settings fields and their pages/sections.
 	 *
-	 * @param string $page Slug title of the admin page whose settings fields you want to show.
+	 * @param string $page    Slug title of the admin page whose settings fields you want to show.
 	 * @param string $section Slug title of the settings section whose fields you want to show.
 	 */
 	public function do_settings_fields( $page, $section );
@@ -165,7 +165,7 @@ interface Settings {
 	 *         @type string $code    Slug-name to identify the error. Used as part of 'id' attribute in HTML output.
 	 *         @type string $message The formatted message text to display to the user (will be shown inside styled
 	 *                               `<div>` and `<p>` tags).
-	 *         @type string $type    Optional. Message type, controls HTML class. Possible values include 'error',
+	 *         @type string $type    Message type, controls HTML class. Possible values include 'error',
 	 *                               'success', 'warning', 'info'. Default 'error'.
 	 *     }
 	 * }
@@ -195,6 +195,8 @@ interface Settings {
 	 * @since 3.0.0
 	 * @since 5.3.0 Legacy `error` and `updated` CSS classes are mapped to
 	 *              `notice-error` and `notice-success`.
+	 * @since 7.2.0 Uses `wp_admin_notice()` to echo the notices so that the CSS
+	 *              classes, filters, and hooks are handled consistently.
 	 *
 	 * @param string $setting        Optional slug title of a specific setting whose errors you want.
 	 * @param bool   $sanitize       Whether to re-sanitize the setting value before returning errors.
@@ -213,26 +215,35 @@ interface Settings {
 	 * @since 5.5.0 `$new_whitelist_options` was renamed to `$new_allowed_options`.
 	 *              Please consider writing more inclusive code.
 	 * @since 6.6.0 Added the `label` argument.
+	 * @since 7.2.0 Added the `show_in_abilities` argument.
 	 *
 	 * @global array $new_allowed_options
 	 * @global array $wp_registered_settings
 	 *
-	 * @param string $option_group A settings group name. Should correspond to an allowed option key name.
-	 *                             Default allowed option key names include 'general', 'discussion', 'media',
-	 *                             'reading', 'writing', and 'options'.
-	 * @param string $option_name The name of an option to sanitize and save.
-	 * @param array  $args {
-	 *     Data used to describe the setting when registered.
+	 * @param string         $option_group A settings group name. Should correspond to an allowed option key name.
+	 *                                     Default allowed option key names include 'general', 'discussion', 'media',
+	 *                                     'reading', 'writing', and 'options'.
+	 * @param string         $option_name  The name of an option to sanitize and save.
+	 * @param array|callable $args {
+	 *     Data used to describe the setting when registered. For backward compatibility, a callable
+	 *     may be passed instead, which is used as the `$sanitize_callback`.
 	 *
-	 *     @type string     $type              The type of data associated with this setting.
-	 *                                         Valid values are 'string', 'boolean', 'integer', 'number', 'array', and 'object'.
-	 *     @type string     $label             A label of the data attached to this setting.
-	 *     @type string     $description       A description of the data attached to this setting.
-	 *     @type callable   $sanitize_callback A callback function that sanitizes the option's value.
-	 *     @type bool|array $show_in_rest      Whether data associated with this setting should be included in the REST API.
-	 *                                         When registering complex settings, this argument may optionally be an
-	 *                                         array with a 'schema' key.
-	 *     @type mixed      $default           Default value when calling `get_option()`.
+	 *     @type string        $type              The type of data associated with this setting.
+	 *                                            Valid values are 'string', 'boolean', 'integer', 'number', 'array',
+	 *                                            and 'object'.
+	 *     @type string        $label             A label of the data attached to this setting.
+	 *     @type string        $description       A description of the data attached to this setting.
+	 *     @type callable|null $sanitize_callback A callback function that sanitizes the option's value.
+	 *                                            Default null.
+	 *     @type bool|array    $show_in_rest      Whether data associated with this setting should be included in the
+	 *                                            REST API. When registering complex settings, this argument may
+	 *                                            optionally be an array with a 'schema' key.
+	 *     @type bool|array    $show_in_abilities Whether this setting should be exposed through the Abilities API.
+	 *                                            When true, it uses the same name and schema as `$show_in_rest`.
+	 *                                            It may also be an array with 'name' and 'schema' keys, used instead of
+	 *                                            `$show_in_rest` rather than merged with it.
+	 *                                            Settings registered after abilities initialize are not exposed.
+	 *     @type mixed         $default           Default value when calling `get_option()`.
 	 * }
 	 */
 	public function register_setting( $option_group, $option_name, $args = array() );
@@ -248,9 +259,11 @@ interface Settings {
 	 * @global array $new_allowed_options
 	 * @global array $wp_registered_settings
 	 *
-	 * @param string   $option_group The settings group name used during registration.
-	 * @param string   $option_name  The name of the option to unregister.
-	 * @param callable $deprecated   Optional. Deprecated.
+	 * @param string $option_group The settings group name used during registration.
+	 * @param string $option_name  The name of the option to unregister.
+	 * @param string $deprecated   Optional. Deprecated.
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function unregister_setting( $option_group, $option_name, $deprecated = '' );
 
@@ -258,6 +271,7 @@ interface Settings {
 	 * Retrieves an array of registered settings.
 	 *
 	 * @since 4.7.0
+	 * @since 7.2.0 Registered setting data includes the `show_in_abilities` argument.
 	 *
 	 * @global array $wp_registered_settings
 	 *
@@ -267,15 +281,22 @@ interface Settings {
 	 *     @type array ...$0 {
 	 *         Data used to describe the setting when registered.
 	 *
-	 *         @type string     $type              The type of data associated with this setting.
-	 *                                             Valid values are 'string', 'boolean', 'integer', 'number', 'array', and 'object'.
-	 *         @type string     $label             A label of the data attached to this setting.
-	 *         @type string     $description       A description of the data attached to this setting.
-	 *         @type callable   $sanitize_callback A callback function that sanitizes the option's value.
-	 *         @type bool|array $show_in_rest      Whether data associated with this setting should be included in the REST API.
-	 *                                             When registering complex settings, this argument may optionally be an
-	 *                                             array with a 'schema' key.
-	 *         @type mixed      $default           Default value when calling `get_option()`.
+	 *         @type string        $type              The type of data associated with this setting.
+	 *                                                Valid values are 'string', 'boolean', 'integer', 'number', 'array',
+	 *                                                and 'object'.
+	 *         @type string        $group             The settings group name the setting was registered in.
+	 *         @type string        $label             A label of the data attached to this setting.
+	 *         @type string        $description       A description of the data attached to this setting.
+	 *         @type callable|null $sanitize_callback A callback function that sanitizes the option's value.
+	 *         @type bool|array    $show_in_rest      Whether data associated with this setting should be included in the
+	 *                                                REST API. When registering complex settings, this argument may
+	 *                                                optionally be an array with a 'schema' key.
+	 *         @type bool|array    $show_in_abilities Whether this setting should be exposed through the Abilities API.
+	 *                                                When true, it uses the same name and schema as `$show_in_rest`.
+	 *                                                It may also be an array with 'name' and 'schema' keys, used
+	 *                                                instead of `$show_in_rest` rather than merged with it.
+	 *         @type mixed         $default           Default value when calling `get_option()`. Only present when the
+	 *                                                setting was registered with a default.
 	 *     }
 	 * }
 	 */

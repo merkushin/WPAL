@@ -85,6 +85,8 @@ interface Permalinks {
 	 * @param int|WP_Post $post      Optional. Post ID or post object. Default is the global `$post`.
 	 * @param bool        $leavename Optional. Whether to keep post name or page name. Default false.
 	 * @return string|false The permalink URL. False if the post does not exist.
+	 *
+	 * @phpstan-return ( $post is WP_Post ? string : string|false )
 	 */
 	public function get_permalink( $post = 0, $leavename = false );
 
@@ -100,6 +102,8 @@ interface Permalinks {
 	 * @param bool        $leavename Optional. Whether to keep post name. Default false.
 	 * @param bool        $sample    Optional. Is it a sample permalink. Default false.
 	 * @return string|false The post permalink URL. False if the post does not exist.
+	 *
+	 * @phpstan-return ( $post is WP_Post ? string : string|false )
 	 */
 	public function get_post_permalink( $post = 0, $leavename = false, $sample = false );
 
@@ -157,6 +161,8 @@ interface Permalinks {
 	 * @param int|WP_Post $post      Optional. Post ID or post object. Default is the global `$post`.
 	 * @param bool        $leavename Optional. Whether to keep post name or page name. Default false.
 	 * @return string|false The permalink URL. False if the post does not exist.
+	 *
+	 * @phpstan-return ( $post is WP_Post ? string : string|false )
 	 */
 	public function get_the_permalink( $post = 0, $leavename = false );
 

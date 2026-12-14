@@ -4,6 +4,7 @@
 
 namespace Merkushin\Wpal\Service;
 
+use stdClass;
 use WP_Error;
 use WP_Post;
 use WP_Post_Type;
@@ -80,8 +81,11 @@ interface PostTypes {
 	 *                               or 'objects'. Default 'names'.
 	 * @param string       $operator Optional. The logical operation to perform. 'or' means only one
 	 *                               element from the array needs to match; 'and' means all elements
-	 *                               must match; 'not' means no elements may match. Default 'and'.
+	 *                               must match; 'not' means no elements may match. The value is
+	 *                               case-insensitive. Default 'and'.
 	 * @return string[]|WP_Post_Type[] An array of post type names or objects.
+	 *
+	 * @phpstan-param 'and'|'AND'|'or'|'OR'|'not'|'NOT' $operator
 	 * @phpstan-return ( $output is 'names' ? string[] : WP_Post_Type[] )
 	 */
 	public function get_post_types( $args = array(), $output = 'names', $operator = 'and' );
@@ -110,6 +114,7 @@ interface PostTypes {
 	 * @since 5.0.0 The `template` and `template_lock` arguments were added.
 	 * @since 5.3.0 The `supports` argument will now accept an array of arguments for a feature.
 	 * @since 5.9.0 The `rest_namespace` argument was added.
+	 * @since 7.2.0 The `show_in_abilities` argument was added.
 	 *
 	 * @global array $wp_post_types List of post types.
 	 *
@@ -141,6 +146,9 @@ interface PostTypes {
 	 *                                                          * ?{post_type_key}={single_post_slug}
 	 *                                                          * ?{post_type_query_var}={single_post_slug}
 	 *                                                         If not set, the default is inherited from $public.
+	 *     @type bool         $randomable                      Whether posts of this post type can be selected by random content
+	 *                                                         redirects, such as example.com/random/. If not set, the default is
+	 *                                                         true when $publicly_queryable is true and $has_archive is set.
 	 *     @type bool         $show_ui                         Whether to generate and allow a UI for managing this post type in the
 	 *                                                         admin. Default is value of $public.
 	 *     @type bool|string  $show_in_menu                    Where to show the post type in the admin menu. To work, $show_ui
@@ -155,6 +163,9 @@ interface PostTypes {
 	 *                                                         of $show_in_menu.
 	 *     @type bool         $show_in_rest                    Whether to include the post type in the REST API. Set this to true
 	 *                                                         for the post type to be available in the block editor.
+	 *     @type bool         $show_in_abilities               Whether to expose this post type through the Abilities API, so the
+	 *                                                         core content abilities can access its posts, subject to the current
+	 *                                                         user's capabilities. Default false.
 	 *     @type string       $rest_base                       To change the base URL of REST API route. Default is $post_type.
 	 *     @type string       $rest_namespace                  To change the namespace URL of REST API route. Default is wp/v2.
 	 *     @type string       $rest_controller_class           REST API controller class name. Default is 'WP_REST_Posts_Controller'.
@@ -168,8 +179,10 @@ interface PostTypes {
 	 *                                                         SVG using a data URI, which will be colored to match the color scheme
 	 *                                                         -- this should begin with 'data:image/svg+xml;base64,'. Pass the name
 	 *                                                         of a Dashicons helper class to use a font icon, e.g.
-	 *                                                        'dashicons-chart-pie'. Pass 'none' to leave div.wp-menu-image empty
-	 *                                                         so an icon can be added via CSS. Defaults to use the posts icon.
+	 *                                                        'dashicons-chart-pie'. Pass the namespaced name of a registered icon
+	 *                                                         to render it as an inline SVG, e.g. 'core-admin/pin'. Pass 'none'
+	 *                                                         to leave div.wp-menu-image empty so an icon can be added via CSS.
+	 *                                                         Defaults to use the posts icon.
 	 *     @type string|array $capability_type                 The string to use to build the read, edit, and delete capabilities.
 	 *                                                         May be passed as an array to allow for alternative plurals when using
 	 *                                                         this argument as a base to construct the capabilities, e.g.
@@ -249,6 +262,8 @@ interface PostTypes {
 	 * }
 	 * @return WP_Post_Type|WP_Error The registered post type object on success,
 	 *                               WP_Error object on failure.
+	 *
+	 * @phpstan-param lowercase-string&non-falsy-string $post_type
 	 */
 	public function register_post_type( $post_type, $args = array() );
 
@@ -259,7 +274,8 @@ interface PostTypes {
 	 *
 	 * @since 4.5.0
 	 *
-	 * @global array $wp_post_types List of post types.
+	 * @global array<string, string>       $post_type_meta_caps Used to store meta capabilities.
+	 * @global array<string, WP_Post_Type> $wp_post_types       List of post types.
 	 *
 	 * @param string $post_type Post type to unregister.
 	 * @return true|WP_Error True on success, WP_Error on failure or if the post type doesn't exist.
@@ -321,7 +337,7 @@ interface PostTypes {
 	 * @see map_meta_cap()
 	 *
 	 * @param object $args Post type registration arguments.
-	 * @return object {
+	 * @return stdClass {
 	 *     Object with all the capabilities as member variables.
 	 *
 	 *     @type string $edit_post              Capability to edit a post.
@@ -430,8 +446,10 @@ interface PostTypes {
 	 * @param string       $operator Optional. The logical operation to perform. 'or' means
 	 *                               only one element from the array needs to match; 'and'
 	 *                               means all elements must match; 'not' means no elements may
-	 *                               match. Default 'and'.
+	 *                               match. The value is case-insensitive. Default 'and'.
 	 * @return string[] A list of post type names.
+	 *
+	 * @phpstan-param 'and'|'AND'|'or'|'OR'|'not'|'NOT' $operator
 	 */
 	public function get_post_types_by_support( $feature, $operator = 'and' );
 

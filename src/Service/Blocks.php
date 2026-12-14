@@ -135,6 +135,8 @@ interface Blocks {
 	 *
 	 * @param string $content Content to test.
 	 * @return int The block format version is 1 if the content contains one or more blocks, 0 otherwise.
+	 *
+	 * @phpstan-return ( $content is '' ? 0 : 0|1 )
 	 */
 	public function block_version( $content );
 
@@ -433,8 +435,12 @@ interface Blocks {
 	 *
 	 * @since 5.6.0
 	 *
-	 * @param string[] $extra_attributes Optional. Array of extra attributes to render on the block wrapper.
-	 * @return string String of HTML attributes.
+	 * @param array<string, string|int|float> $extra_attributes Optional. Extra attributes to render on the block wrapper,
+	 *                                                          keyed by attribute name. Values are unescaped strings or
+	 *                                                          numbers. This function escapes them, so do not escape them
+	 *                                                          first. Numbers are cast to strings, and values of other
+	 *                                                          types are ignored. Default empty array.
+	 * @return string String of HTML attributes with escaped values, ready to print inside an HTML tag.
 	 */
 	public function get_block_wrapper_attributes( $extra_attributes = array() );
 
@@ -611,13 +617,17 @@ interface Blocks {
 	public function excerpt_remove_blocks( $content );
 
 	/**
-	 * Parses footnotes markup out of a content string,
-	 * and renders those appropriate for the excerpt.
+	 * Removes recognized footnote reference markup from a given string.
+	 *
+	 * Example:
+	 *
+	 *    $content = 'Never<sup data-fn="abc-123" class="fn"><a href="#abc-123" id="abc-123">1</a></sup> say never.';
+	 *    'Never say never' === excerpt_remove_footnotes( $content );
 	 *
 	 * @since 6.3.0
 	 *
-	 * @param string $content The content to parse.
-	 * @return string The parsed and filtered content.
+	 * @param string $content HTML which might contain footnote references from the block editor.
+	 * @return string Given input HTML without the footnote references.
 	 */
 	public function excerpt_remove_footnotes( $content );
 
@@ -657,7 +667,6 @@ interface Blocks {
 	 *
 	 * @param WP_Block $block Block instance.
 	 * @param int      $page  Current query's page.
-	 *
 	 * @return array Returns the constructed WP_Query arguments.
 	 */
 	public function build_query_vars_from_query_block( $block, $page );
@@ -688,6 +697,8 @@ interface Blocks {
 	 * @param WP_Block $block   Block instance.
 	 * @param bool     $is_next Flag for handling `next/previous` blocks.
 	 * @return string|null The pagination arrow HTML or null if there is none.
+	 *
+	 * @phpstan-return non-falsy-string|null
 	 */
 	public function get_query_pagination_arrow( $block, $is_next );
 
@@ -704,6 +715,8 @@ interface Blocks {
 	 * @param string   $pagination_type Optional. Type of the arrow we will be rendering.
 	 *                                  Accepts 'next' or 'previous'. Default 'next'.
 	 * @return string|null The pagination arrow HTML or null if there is none.
+	 *
+	 * @phpstan-return non-falsy-string|null
 	 */
 	public function get_comments_pagination_arrow( $block, $pagination_type = 'next' );
 }

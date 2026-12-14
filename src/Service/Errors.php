@@ -22,6 +22,8 @@ interface Errors {
 	 * @return bool Whether the variable is an instance of WP_Error.
 	 *
 	 * @phpstan-assert-if-true WP_Error $thing
+	 *
+	 * @phpstan-return ( $thing is WP_Error ? true : false )
 	 */
 	public function is_wp_error( $thing );
 
@@ -56,23 +58,25 @@ interface Errors {
 	 *                                     error data with the key 'title' may be used to specify the title.
 	 *                                     If `$title` is an integer, then it is treated as the response code.
 	 *                                     Default empty string.
-	 * @param string|array|int $args {
+	 * @param string|array|int    $args {
 	 *     Optional. Arguments to control behavior. If `$args` is an integer, then it is treated
 	 *     as the response code. Default empty array.
 	 *
-	 *     @type int    $response       The HTTP response code. Default 200 for Ajax requests, 500 otherwise.
-	 *     @type string $link_url       A URL to include a link to. Only works in combination with $link_text.
-	 *                                  Default empty string.
-	 *     @type string $link_text      A label for the link to include. Only works in combination with $link_url.
-	 *                                  Default empty string.
-	 *     @type bool   $back_link      Whether to include a link to go back. Default false.
-	 *     @type string $text_direction The text direction. This is only useful internally, when WordPress is still
-	 *                                  loading and the site's locale is not set up yet. Accepts 'rtl' and 'ltr'.
-	 *                                  Default is the value of is_rtl().
-	 *     @type string $charset        Character set of the HTML output. Default 'utf-8'.
-	 *     @type string $code           Error code to use. Default is 'wp_die', or the main error code if $message
-	 *                                  is a WP_Error.
-	 *     @type bool   $exit           Whether to exit the process after completion. Default true.
+	 *     @type int|null $response       The HTTP response code, or null to send no status header. The Ajax, JSON,
+	 *                                    JSONP and XML handlers all accept null, for backward compatibility.
+	 *                                    Default 200 for Ajax requests, 500 otherwise.
+	 *     @type string   $link_url       A URL to include a link to. Only works in combination with $link_text.
+	 *                                    Default empty string.
+	 *     @type string   $link_text      A label for the link to include. Only works in combination with $link_url.
+	 *                                    Default empty string.
+	 *     @type bool     $back_link      Whether to include a link to go back. Default false.
+	 *     @type string   $text_direction The text direction. This is only useful internally, when WordPress is still
+	 *                                    loading and the site's locale is not set up yet. Accepts 'rtl' and 'ltr'.
+	 *                                    Default is the value of is_rtl().
+	 *     @type string   $charset        Character set of the HTML output. Default 'utf-8'.
+	 *     @type string   $code           Error code to use. Default is 'wp_die', or the main error code if $message
+	 *                                    is a WP_Error.
+	 *     @type bool     $exit           Whether to exit the process after completion. Default true.
 	 * }
 	 * @return void Never returns if `$args['exit']` is true (the default), otherwise returns void.
 	 * @phpstan-param string|WP_Error|int<-1, max> $message
@@ -113,6 +117,7 @@ interface Errors {
 	 * in WordPress 2.5.0.
 	 *
 	 * @since 2.3.2
+	 * @since 7.2.0 Added status and no-cache headers before loading a custom `db-error.php` drop-in.
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
@@ -126,7 +131,7 @@ interface Errors {
 	 *
 	 * @since 3.4.0
 	 *
-	 * @see https://core.trac.wordpress.org/ticket/19589
+	 * @link https://core.trac.wordpress.org/ticket/19589
 	 *
 	 * @param string $ignore_class Optional. A class to ignore all function calls within - useful
 	 *                             when you want to just give info about the callee. Default null.
@@ -136,6 +141,8 @@ interface Errors {
 	 *                             the raw array returned. Default true.
 	 * @return string|array Either a string containing a reversed comma separated trace or an array
 	 *                      of individual calls.
+	 *
+	 * @phpstan-return ( $pretty is true ? string : list<string> )
 	 */
 	public function wp_debug_backtrace_summary( $ignore_class = null, $skip_frames = 0, $pretty = true );
 

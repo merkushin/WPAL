@@ -4,6 +4,7 @@
 
 namespace Merkushin\Wpal\Service;
 
+use stdClass;
 use WP_Error;
 
 interface Cron {
@@ -46,6 +47,8 @@ interface Cron {
 	 *                           database performance issues.
 	 * @param bool   $wp_error   Optional. Whether to return a WP_Error on failure. Default false.
 	 * @return bool|WP_Error True if event successfully scheduled. False or WP_Error on failure.
+	 *
+	 * @phpstan-return ( $wp_error is false ? bool : true|WP_Error )
 	 */
 	public function wp_schedule_single_event( $timestamp, $hook, $args = array(), $wp_error = false );
 
@@ -89,6 +92,8 @@ interface Cron {
 	 *                           database performance issues.
 	 * @param bool   $wp_error   Optional. Whether to return a WP_Error on failure. Default false.
 	 * @return bool|WP_Error True if event successfully scheduled. False or WP_Error on failure.
+	 *
+	 * @phpstan-return ( $wp_error is false ? bool : true|WP_Error )
 	 */
 	public function wp_schedule_event( $timestamp, $recurrence, $hook, $args = array(), $wp_error = false );
 
@@ -125,6 +130,8 @@ interface Cron {
 	 *                           database performance issues.
 	 * @param bool   $wp_error   Optional. Whether to return a WP_Error on failure. Default false.
 	 * @return bool|WP_Error True if event successfully rescheduled. False or WP_Error on failure.
+	 *
+	 * @phpstan-return ( $wp_error is false ? bool : true|WP_Error )
 	 */
 	public function wp_reschedule_event( $timestamp, $recurrence, $hook, $args = array(), $wp_error = false );
 
@@ -147,6 +154,8 @@ interface Cron {
 	 *                          arguments do not match exactly, the event will not be found. Default empty array.
 	 * @param bool   $wp_error  Optional. Whether to return a WP_Error on failure. Default false.
 	 * @return bool|WP_Error True if event successfully unscheduled. False or WP_Error on failure.
+	 *
+	 * @phpstan-return ( $wp_error is false ? bool : true|WP_Error )
 	 */
 	public function wp_unschedule_event( $timestamp, $hook, $args = array(), $wp_error = false );
 
@@ -172,6 +181,8 @@ interface Cron {
 	 * @return int|false|WP_Error On success an integer indicating number of events unscheduled (0 indicates no
 	 *                            events were registered with the hook and arguments combination), false or WP_Error
 	 *                            if unscheduling one or more events fail.
+	 *
+	 * @phpstan-return ( int|( $wp_error is false ? false : WP_Error ) )
 	 */
 	public function wp_clear_scheduled_hook( $hook, $args = array(), $wp_error = false );
 
@@ -193,6 +204,8 @@ interface Cron {
 	 * @param bool   $wp_error Optional. Whether to return a WP_Error on failure. Default false.
 	 * @return int|false|WP_Error On success an integer indicating number of events unscheduled (0 indicates no
 	 *                            events were registered on the hook), false or WP_Error if unscheduling fails.
+	 *
+	 * @phpstan-return ( $wp_error is false ? int|false : int|WP_Error )
 	 */
 	public function wp_unschedule_hook( $hook, $wp_error = false );
 
@@ -211,7 +224,7 @@ interface Cron {
 	 *                            Default empty array.
 	 * @param int|null $timestamp Optional. Unix timestamp (UTC) of the event. If not specified, the next scheduled event
 	 *                            is returned. Default null.
-	 * @return object|false {
+	 * @return stdClass|false {
 	 *     The event object. False if the event does not exist.
 	 *
 	 *     @type string       $hook      Action hook to execute when the event is run.

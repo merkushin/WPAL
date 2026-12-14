@@ -8,7 +8,7 @@ final class WpSanitization implements Sanitization {
 	/**
 	 * @inheritDoc
 	 */
-	public function absint( $maybeint ) {
+	public function absint( $maybeint ): int {
 		return absint( $maybeint );
 	}
 

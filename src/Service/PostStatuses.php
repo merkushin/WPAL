@@ -93,6 +93,8 @@ interface PostStatuses {
 	 *                                                  Default to false.
 	 * }
 	 * @return object
+	 *
+	 * @phpstan-param lowercase-string&non-falsy-string $post_status
 	 */
 	public function register_post_status( $post_status, $args = array() );
 
@@ -123,9 +125,13 @@ interface PostStatuses {
 	 *                               properties of the global `$wp_post_statuses objects`. Default empty array.
 	 * @param string       $output   Optional. The type of output to return, either 'names' or 'objects'. Default 'names'.
 	 * @param string       $operator Optional. The logical operation to perform. 'or' means only one element
-	 *                               from the array needs to match; 'and' means all elements must match.
+	 *                               from the array needs to match; 'and' means all elements must match;
+	 *                               'not' means no elements may match. The value is case-insensitive.
 	 *                               Default 'and'.
 	 * @return string[]|stdClass[] A list of post status names or objects.
+	 *
+	 * @phpstan-param 'and'|'AND'|'or'|'OR'|'not'|'NOT' $operator
+	 * @phpstan-return ( $output is 'names' ? array<non-falsy-string, non-falsy-string> : array<non-falsy-string, stdClass> )
 	 */
 	public function get_post_stati( $args = array(), $output = 'names', $operator = 'and' );
 
