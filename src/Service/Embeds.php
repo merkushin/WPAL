@@ -15,7 +15,7 @@ interface Embeds {
 	 *
 	 * @see WP_oEmbed
 	 *
-	 * @param string $url  The URL that should be embedded.
+	 * @param string       $url  The URL that should be embedded.
 	 * @param array|string $args {
 	 *     Optional. Additional arguments for retrieving embed HTML. Default empty.
 	 *

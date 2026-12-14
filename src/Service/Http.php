@@ -88,8 +88,8 @@ interface Http {
 	 *
 	 * @since 3.0.0
 	 *
-	 * @see https://blogs.msdn.com/ie/archive/2008/07/02/ie8-security-part-v-comprehensive-protection.aspx
-	 * @see https://src.chromium.org/viewvc/chrome?view=rev&revision=6985
+	 * @link https://learn.microsoft.com/en-us/archive/blogs/ie/ie8-security-part-v-comprehensive-protection
+	 * @link https://fetch.spec.whatwg.org/#x-content-type-options-header
 	 */
 	public function send_nosniff_header();
 
@@ -98,8 +98,8 @@ interface Http {
 	 *
 	 * @since 3.1.3
 	 *
-	 * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options
-	 * @see https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors
+	 * @link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options
+	 * @link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors
 	 */
 	public function send_frame_options_header();
 
@@ -111,6 +111,8 @@ interface Http {
 	 * @param string $url        URL to retrieve HTTP headers from.
 	 * @param bool   $deprecated Not Used.
 	 * @return \WpOrg\Requests\Utility\CaseInsensitiveDictionary|false Headers on success, false on failure.
+	 *
+	 * @phpstan-param false $deprecated
 	 */
 	public function wp_get_http_headers( $url, $deprecated = false );
 
@@ -434,6 +436,8 @@ interface Http {
 	 *
 	 * @param string $url Request URL.
 	 * @return string|false Returns false if the URL is not safe, or the original URL if it is safe.
+	 *
+	 * @phpstan-return ( $url is numeric|'' ? false : string|false )
 	 */
 	public function wp_http_validate_url( $url );
 

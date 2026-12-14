@@ -12,6 +12,7 @@ interface GlobalStyles {
 	 * Gets the settings resulting of merging core, theme, and user data.
 	 *
 	 * @since 5.9.0
+	 * @since 7.2.0 Removed the per-request cache; WP_Theme_JSON_Resolver::get_merged_data() caches the merged data.
 	 *
 	 * @param array $path    Path to the specific setting to retrieve. Optional.
 	 *                       If empty, will return all settings.
@@ -89,8 +90,7 @@ interface GlobalStyles {
 	 *
 	 * @param WP_Block_Type $block_type The block's type.
 	 * @param string|array  $target     The desired selector's target, `root` or array path.
-	 * @param boolean       $fallback   Whether to fall back to broader selector.
-	 *
+	 * @param bool          $fallback   Whether to fall back to broader selector.
 	 * @return string|null CSS selector or `null` if no selector available.
 	 */
 	public function wp_get_block_css_selector( $block_type, $target = 'root', $fallback = false );
@@ -103,7 +103,6 @@ interface GlobalStyles {
 	 * @since 6.1.0
 	 *
 	 * @param string $element The name of the element.
-	 *
 	 * @return string The name of the class.
 	 */
 	public function wp_theme_get_element_class_name( $element );

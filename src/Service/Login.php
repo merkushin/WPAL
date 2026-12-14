@@ -39,7 +39,8 @@ interface Login {
 	 *                                     Default false.
 	 *
 	 * }
-	 * @return void|string Void if 'echo' argument is true, login form HTML if 'echo' is false.
+	 * @return string|void Login form HTML if 'echo' is false, nothing otherwise.
+	 * @phpstan-return ( $args is array{ echo: false|0|''|'0', ... } ? string : void )
 	 */
 	public function wp_login_form( $args = array() );
 
@@ -65,7 +66,8 @@ interface Login {
 	 *
 	 * @param string $redirect Optional path to redirect to on login/logout.
 	 * @param bool   $display  Default to echo and not return the link.
-	 * @return void|string Void if `$display` argument is true, log in/out link if `$display` is false.
+	 * @return string|void Log in/out link if `$display` is false, nothing otherwise.
+	 * @phpstan-return ( $display is true ? void : string )
 	 */
 	public function wp_loginout( $redirect = '', $display = true );
 
@@ -102,8 +104,10 @@ interface Login {
 	 * @param string $before  Text to output before the link. Default `<li>`.
 	 * @param string $after   Text to output after the link. Default `</li>`.
 	 * @param bool   $display Default to echo and not return the link.
-	 * @return void|string Void if `$display` argument is true, registration or admin link
-	 *                     if `$display` is false.
+	 * @return string|void The registration or admin link when `$display` is false, or an empty
+	 *                     string when registration is disabled or the logged-in user cannot
+	 *                     access the dashboard. Nothing otherwise.
+	 * @phpstan-return ( $display is true ? void : string )
 	 */
 	public function wp_register( $before = '<li>', $after = '</li>', $display = true );
 

@@ -341,7 +341,8 @@ interface DocumentHead {
 	 *                            Default '&raquo;'.
 	 * @param bool   $display     Optional. Whether to display or retrieve title. Default true.
 	 * @param string $seplocation Optional. Location of the separator (either 'left' or 'right').
-	 * @return string|null String when `$display` is false, null otherwise.
+	 * @return string|void String when `$display` is false, nothing otherwise.
+	 * @phpstan-return ( $display is true ? void : string )
 	 */
 	public function wp_title( $sep = '&raquo;', $display = true, $seplocation = '' );
 

@@ -11,8 +11,9 @@ interface Escaping {
 	 * Escaping for HTML blocks.
 	 *
 	 * @since 2.8.0
+	 * @since 7.2.0 Non-string scalars are cast to string before escaping.
 	 *
-	 * @param string $text
+	 * @param string|int|float $text The text to be escaped.
 	 * @return string Escaped text.
 	 */
 	public function esc_html( $text );
@@ -21,8 +22,9 @@ interface Escaping {
 	 * Escaping for HTML attributes.
 	 *
 	 * @since 2.8.0
+	 * @since 7.2.0 Non-string scalars are cast to string before escaping.
 	 *
-	 * @param string $text
+	 * @param string|int|float $text The text to be escaped.
 	 * @return string Escaped text.
 	 */
 	public function esc_attr( $text );
@@ -31,8 +33,9 @@ interface Escaping {
 	 * Escaping for textarea values.
 	 *
 	 * @since 3.1.0
+	 * @since 7.2.0 Non-string scalars are cast to string before escaping.
 	 *
-	 * @param string $text
+	 * @param string|int|float $text The text to be escaped.
 	 * @return string Escaped text.
 	 */
 	public function esc_textarea( $text );
@@ -45,8 +48,9 @@ interface Escaping {
 	 * be in single quotes. The {@see 'js_escape'} filter is also applied here.
 	 *
 	 * @since 2.8.0
+	 * @since 7.2.0 Non-string scalars are cast to string before escaping.
 	 *
-	 * @param string $text The text to be escaped.
+	 * @param string|int|float $text The text to be escaped.
 	 * @return string Escaped text.
 	 */
 	public function esc_js( $text );
@@ -55,8 +59,9 @@ interface Escaping {
 	 * Escaping for XML blocks.
 	 *
 	 * @since 5.5.0
+	 * @since 7.2.0 Non-string scalars are cast to string before escaping.
 	 *
-	 * @param string $text Text to escape.
+	 * @param string|int|float $text The text to be escaped.
 	 * @return string Escaped text.
 	 */
 	public function esc_xml( $text );
@@ -117,8 +122,12 @@ interface Escaping {
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
-	 * @param string|array $data Unescaped data.
-	 * @return string|array Escaped data, in the same type as supplied.
+	 * @param string|string[] $data Unescaped data.
+	 * @return string|string[] Escaped data, in the same type as supplied.
+	 *
+	 * @phpstan-template TKey of array-key
+	 * @phpstan-param string|array<TKey, string> $data
+	 * @phpstan-return ( $data is string ? string : array<TKey, string> )
 	 */
 	public function esc_sql( $data );
 

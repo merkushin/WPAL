@@ -16,7 +16,7 @@ interface MimeTypes {
 	 * @since 4.9.6 Support was added for AAC (.aac) files.
 	 * @since 6.8.0 Support was added for `audio/x-wav`.
 	 *
-	 * @return string[] Array of mime types keyed by the file extension regex corresponding to those types.
+	 * @return array<string, string> Array of mime types keyed by the file extension regex corresponding to those types.
 	 */
 	public function wp_get_mime_types();
 
@@ -26,8 +26,7 @@ interface MimeTypes {
 	 * @since 2.8.6
 	 *
 	 * @param int|WP_User $user Optional. User to check. Defaults to current user.
-	 * @return string[] Array of mime types keyed by the file extension regex corresponding
-	 *                  to those types.
+	 * @return array<string, string> Array of mime types keyed by the file extension regex corresponding to those types.
 	 */
 	public function get_allowed_mime_types( $user = null );
 
@@ -82,7 +81,7 @@ interface MimeTypes {
 	 *
 	 * @since 4.6.0
 	 *
-	 * @return array[] Multi-dimensional array of file extensions types keyed by the type of file.
+	 * @return array<string, string[]> Multi-dimensional array of file extensions types keyed by the type of file.
 	 */
 	public function wp_get_ext_types();
 

@@ -266,6 +266,10 @@ interface Rewrite {
 	 * @param string   $feedname Feed name. Should not start with '_'.
 	 * @param callable $callback Callback to run on feed display.
 	 * @return string Feed action name.
+	 *
+	 * @phpstan-param non-empty-string                        $feedname
+	 * @phpstan-param callable(bool, non-empty-string): mixed $callback
+	 * @phpstan-return non-falsy-string
 	 */
 	public function add_feed( $feedname, $callback );
 
@@ -338,11 +342,12 @@ interface Rewrite {
 	 *
 	 * @since 2.3.0
 	 *
-	 * @global WP_Rewrite $wp_rewrite WordPress rewrite component.
+	 * @global WP_Rewrite $wp_rewrite   WordPress rewrite component.
 	 * @global bool       $is_IIS
-	 * @global WP_Query   $wp_query   WordPress Query object.
-	 * @global wpdb       $wpdb       WordPress database abstraction object.
-	 * @global WP         $wp         Current WordPress environment instance.
+	 * @global WP_Query   $wp_query     WordPress Query object.
+	 * @global WP_Query   $wp_the_query WordPress main Query object.
+	 * @global wpdb       $wpdb         WordPress database abstraction object.
+	 * @global WP         $wp           Current WordPress environment instance.
 	 *
 	 * @param string $requested_url Optional. The URL that was requested, used to
 	 *                              figure if redirect is needed.

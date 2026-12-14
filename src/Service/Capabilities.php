@@ -78,6 +78,8 @@ interface Capabilities {
 	 * @param mixed  ...$args    Optional further parameters, typically starting with an object ID.
 	 * @return bool Whether the current user has the given capability. If `$capability` is a meta cap and `$object_id` is
 	 *              passed, whether the current user has the given meta capability for the given object.
+	 *
+	 * @phpstan-impure
 	 */
 	public function current_user_can( $capability, ...$args );
 
@@ -154,7 +156,7 @@ interface Capabilities {
 	 *
 	 * @return WP_Roles WP_Roles global instance if not already instantiated.
 	 */
-	public function wp_roles();
+	public function wp_roles(): \WP_Roles;
 
 	/**
 	 * Retrieves role object.

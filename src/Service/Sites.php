@@ -37,6 +37,12 @@ interface Sites {
 	 *                           for information on accepted arguments. Default empty array.
 	 * @return WP_Site[]|int[]|int List of WP_Site objects, a list of site IDs when 'fields' is set to 'ids',
 	 *                             or the number of sites when 'count' is passed as a query var.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ count: true, ... } ? int : (
+	 *         $args is array{ fields: 'ids', ... } ? int[] : array<int, WP_Site>
+	 *     )
+	 * )
 	 */
 	public function get_sites( $args = array() );
 
@@ -263,7 +269,9 @@ interface Sites {
 	 * @param array       $args    {
 	 *     Optional. Arguments to modify the initialization behavior.
 	 *
-	 *     @type int    $user_id Required. User ID for the site administrator.
+	 *     @type int    $user_id User ID for the site administrator. Default 0, in which
+	 *                           case the site is created without an administrator
+	 *                           and with an empty admin email address.
 	 *     @type string $title   Site title. Default is 'Site %d' where %d is the
 	 *                           site ID.
 	 *     @type array  $options Custom option $key => $value pairs to use. Default
@@ -371,7 +379,7 @@ interface Sites {
 	 *
 	 * @param int    $id   Blog ID.
 	 * @param string $pref Field name.
-	 * @return bool|string|null $value
+	 * @return bool|string|null The field value, or null if not found.
 	 */
 	public function get_blog_status( $id, $pref );
 
@@ -387,7 +395,7 @@ interface Sites {
 	 * @param string $pref       Field name.
 	 * @param string $value      Field value.
 	 * @param mixed  $deprecated Not used.
-	 * @return string|false $value
+	 * @return string|false The passed field value, or false if the update failed.
 	 */
 	public function update_blog_status( $blog_id, $pref, $value, $deprecated = null );
 
@@ -408,7 +416,7 @@ interface Sites {
 	 *
 	 * @param int    $id       Blog ID.
 	 * @param string $archived The new status.
-	 * @return string $archived
+	 * @return string The new archived status.
 	 */
 	public function update_archived( $id, $archived );
 
@@ -424,6 +432,8 @@ interface Sites {
 	 *                          Can be used for pagination. Default 0.
 	 * @param int   $quantity   Optional. The maximum number of blogs to retrieve. Default 40.
 	 * @return array The list of blogs.
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function get_last_updated( $deprecated = '', $start = 0, $quantity = 40 );
 
@@ -447,6 +457,8 @@ interface Sites {
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
 	 * @param string $deprecated Not used.
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function update_posts_count( $deprecated = '' );
 
@@ -471,6 +483,8 @@ interface Sites {
 	 * @param int  $new_blog_id The ID of the blog to switch to. Default: current blog.
 	 * @param bool $deprecated  Not used.
 	 * @return true Always returns true.
+	 *
+	 * @phpstan-param null $deprecated
 	 */
 	public function switch_to_blog( $new_blog_id, $deprecated = null );
 
@@ -567,6 +581,8 @@ interface Sites {
 	 * @param mixed  $value      The option value.
 	 * @param mixed  $deprecated Not used.
 	 * @return bool True if the value was updated, false otherwise.
+	 *
+	 * @phpstan-param null $deprecated
 	 */
 	public function update_blog_option( $id, $option, $value, $deprecated = null );
 
@@ -624,6 +640,18 @@ interface Sites {
 	 *               - true values are returned as '1'
 	 *               - numbers (both integer and float) are returned as strings
 	 *               Arrays and objects retain their original type.
+	 *               These conversions apply to stored values. A default value registered
+	 *               with {@see register_meta()} is never stored, so it is returned with
+	 *               the type it was registered with, which may be an integer, float, or
+	 *               boolean.
+	 *
+	 * @phpstan-return (
+	 *     $key is ''|'0'
+	 *         ? array<array-key, list<string>>|false
+	 *         : ( $single is true
+	 *             ? mixed
+	 *             : list<mixed>|false )
+	 * )
 	 */
 	public function get_site_meta( $site_id, $key = '', $single = false );
 
@@ -668,6 +696,8 @@ interface Sites {
 	 *                           rows will only be removed that match the value.
 	 *                           Must be serializable if non-scalar. Default empty.
 	 * @return bool True on success, false on failure.
+	 *
+	 * @phpstan-param positive-int $site_id
 	 */
 	public function delete_site_meta( $site_id, $meta_key, $meta_value = '' );
 

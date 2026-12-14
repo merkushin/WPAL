@@ -43,7 +43,9 @@ interface Screen {
 	 *
 	 * @since 3.0.0
 	 *
-	 * @param string $hook_name The hook name (also known as the hook suffix) used to determine the screen.
+	 * @param string|WP_Screen|null $hook_name The hook name (also known as the hook suffix) used to determine the screen.
+	 *                                         A `WP_Screen` instance is returned as-is. If null, the current
+	 *                                         $hook_suffix global is used.
 	 * @return WP_Screen Screen object.
 	 */
 	public function convert_to_screen( $hook_name );
@@ -55,7 +57,7 @@ interface Screen {
 	 *
 	 * @since 2.7.0
 	 *
-	 * @param string    $screen The handle for the screen to register column headers for. This is
+	 * @param string   $screen  The handle for the screen to register column headers for. This is
 	 *                          usually the hook name returned by the `add_*_page()` functions.
 	 * @param string[] $columns An array of columns with column IDs as the keys and translated
 	 *                          column names as the values.

@@ -60,7 +60,12 @@ interface Bookmarks {
 	 *                                          $categorize is true. Accepts 'ASC' (ascending) or 'DESC' (descending).
 	 *                                          Default 'ASC'.
 	 * }
-	 * @return void|string Void if 'echo' argument is true, HTML list of bookmarks if 'echo' is false.
+	 * @return string|void HTML list of bookmarks if 'echo' is false, nothing otherwise.
+	 * @phpstan-return (
+	 *     $args is array{ echo: false|0|''|'0', ... }
+	 *         ? string
+	 *         : ( $args is ''|'0'|array ? void : string|null )
+	 * )
 	 */
 	public function wp_list_bookmarks( $args = '' );
 
@@ -78,6 +83,13 @@ interface Bookmarks {
 	 *                               respectively. Default OBJECT.
 	 * @param string       $filter   Optional. How to sanitize bookmark fields. Default 'raw'.
 	 * @return array|object|null Type returned depends on $output value.
+	 *
+	 * @phpstan-param 'OBJECT'|'ARRAY_A'|'ARRAY_N' $output
+	 * @phpstan-return null|(
+	 *     $output is 'ARRAY_A' ? array<string, mixed> : (
+	 *         $output is 'ARRAY_N' ? array<int, mixed> : stdClass
+	 *     )
+	 * )
 	 */
 	public function get_bookmark( $bookmark, $output = 'OBJECT', $filter = 'raw' );
 
@@ -107,28 +119,29 @@ interface Bookmarks {
 	 * @param string|array $args {
 	 *     Optional. String or array of arguments to retrieve bookmarks.
 	 *
-	 *     @type string   $orderby        How to order the links by. Accepts 'id', 'link_id', 'name', 'link_name',
-	 *                                    'url', 'link_url', 'visible', 'link_visible', 'rating', 'link_rating',
-	 *                                    'owner', 'link_owner', 'updated', 'link_updated', 'notes', 'link_notes',
-	 *                                    'description', 'link_description', 'length' and 'rand'.
-	 *                                    When `$orderby` is 'length', orders by the character length of
-	 *                                    'link_name'. Default 'name'.
-	 *     @type string   $order          Whether to order bookmarks in ascending or descending order.
-	 *                                    Accepts 'ASC' (ascending) or 'DESC' (descending). Default 'ASC'.
-	 *     @type int      $limit          Amount of bookmarks to display. Accepts any positive number or
-	 *                                    -1 for all.  Default -1.
-	 *     @type string   $category       Comma-separated list of category IDs to include links from.
-	 *                                    Default empty.
-	 *     @type string   $category_name  Category to retrieve links for by name. Default empty.
-	 *     @type int|bool $hide_invisible Whether to show or hide links marked as 'invisible'. Accepts
-	 *                                    1|true or 0|false. Default 1|true.
-	 *     @type int|bool $show_updated   Whether to display the time the bookmark was last updated.
-	 *                                    Accepts 1|true or 0|false. Default 0|false.
-	 *     @type string   $include        Comma-separated list of bookmark IDs to include. Default empty.
-	 *     @type string   $exclude        Comma-separated list of bookmark IDs to exclude. Default empty.
-	 *     @type string   $search         Search terms. Will be SQL-formatted with wildcards before and after
-	 *                                    and searched in 'link_url', 'link_name' and 'link_description'.
-	 *                                    Default empty.
+	 *     @type string     $orderby        How to order the links by. Accepts 'id', 'link_id', 'name', 'link_name',
+	 *                                      'url', 'link_url', 'visible', 'link_visible', 'rating', 'link_rating',
+	 *                                      'owner', 'link_owner', 'updated', 'link_updated', 'notes', 'link_notes',
+	 *                                      'description', 'link_description', 'length' and 'rand'.
+	 *                                      When `$orderby` is 'length', orders by the character length of
+	 *                                      'link_name'. Default 'name'.
+	 *     @type string     $order          Whether to order bookmarks in ascending or descending order.
+	 *                                      Accepts 'ASC' (ascending) or 'DESC' (descending). Default 'ASC'.
+	 *     @type int        $limit          Amount of bookmarks to display. Accepts any positive number or
+	 *                                      -1 for all.  Default -1.
+	 *     @type int|string $category       A category ID, or a comma-separated list of category IDs to include
+	 *                                      links from. Ignored if `$category_name` is passed. Default empty.
+	 *     @type string     $category_name  Category to retrieve links for by name. Takes precedence over
+	 *                                      `$category`. Default empty.
+	 *     @type int|bool   $hide_invisible Whether to show or hide links marked as 'invisible'. Accepts
+	 *                                      1|true or 0|false. Default 1|true.
+	 *     @type int|bool   $show_updated   Whether to display the time the bookmark was last updated.
+	 *                                      Accepts 1|true or 0|false. Default 0|false.
+	 *     @type string     $include        Comma-separated list of bookmark IDs to include. Default empty.
+	 *     @type string     $exclude        Comma-separated list of bookmark IDs to exclude. Default empty.
+	 *     @type string     $search         Search terms. Will be SQL-formatted with wildcards before and after
+	 *                                      and searched in 'link_url', 'link_name' and 'link_description'.
+	 *                                      Default empty.
 	 * }
 	 * @return object[] List of bookmark row objects.
 	 */
@@ -183,6 +196,8 @@ interface Bookmarks {
 	 * }
 	 * @param bool  $wp_error Optional. Whether to return a WP_Error object on failure. Default false.
 	 * @return int|WP_Error The link ID on success. The value 0 or WP_Error on failure.
+	 *
+	 * @phpstan-return ( $wp_error is false ? int : int|WP_Error )
 	 */
 	public function wp_insert_link( $linkdata, $wp_error = false );
 
@@ -214,7 +229,7 @@ interface Bookmarks {
 	 * @since 2.1.0
 	 *
 	 * @param int $link_id Link ID to look up.
-	 * @return int[] The IDs of the requested link's categories.
+	 * @return int[]|WP_Error The IDs of the requested link's categories, or else a WP_Error if the `link_category` taxonomy was unregistered.
 	 */
 	public function wp_get_link_cats( $link_id = 0 );
 

@@ -43,7 +43,7 @@ class WpCapabilities implements Capabilities {
 	/**
 	 * @inheritDoc
 	 */
-	public function wp_roles() {
+	public function wp_roles(): \WP_Roles {
 		return wp_roles();
 	}
 

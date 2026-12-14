@@ -480,7 +480,9 @@ interface Navigation {
 	 *
 	 * @param int  $max_page Optional. Max pages. Default 0.
 	 * @param bool $display  Optional. Whether to echo the link. Default true.
-	 * @return string|null The link URL for next posts page if `$display = false`.
+	 * @return string|void The next posts page link when `$display` is false, or an empty
+	 *                     string when there is no next page. Nothing otherwise.
+	 * @phpstan-return ( $display is true ? void : string )
 	 */
 	public function next_posts( $max_page = 0, $display = true );
 
@@ -503,10 +505,17 @@ interface Navigation {
 	 * @global WP_Rewrite $wp_rewrite WordPress rewrite component.
 	 *
 	 * @param string|array $args Optional args. See paginate_links(). Default empty array.
-	 * @return void|string|array Void if 'echo' argument is true and 'type' is not an array,
-	 *                           or if the query is not for an existing single post of any post type.
-	 *                           Otherwise, markup for comment page links or array of comment page links,
-	 *                           depending on 'type' argument.
+	 * @return string|string[]|null|void Markup for comment page links, or an array of them when
+	 *                                   the 'type' argument is 'array'. Null if the query is not for
+	 *                                   an existing single post of any post type. Nothing when 'echo'
+	 *                                   is true and 'type' is not 'array'.
+	 * @phpstan-return (
+	 *     $args is array{ type: 'array', ... }
+	 *         ? string[]|null
+	 *         : ( $args is array{ echo: false|0|''|'0', ... }
+	 *             ? string|null
+	 *             : ( $args is ''|'0'|array ? void : string|string[]|null ) )
+	 * )
 	 */
 	public function paginate_comments_links( $args = array() );
 
@@ -588,6 +597,16 @@ interface Navigation {
 	 * }
 	 * @return string|string[]|null String of page links or array of page links, depending on 'type' argument.
 	 *                              Null if total number of pages is less than 2.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ total: int<min, 1>, ... }
+	 *         ? null
+	 *         : (
+	 *             $args is array{ total: int<2, max>, ... }
+	 *                 ? ( $args is array{ type: 'array', ... } ? list<string> : string )
+	 *                 : ( $args is array{ type: 'array', ... } ? list<string> : string )|null
+	 *         )
+	 * )
 	 */
 	public function paginate_links( $args = '' );
 
@@ -650,7 +669,9 @@ interface Navigation {
 	 * @since 0.71
 	 *
 	 * @param bool $display Optional. Whether to echo the link. Default true.
-	 * @return string|null The previous posts page link if `$display = false`.
+	 * @return string|void The previous posts page link when `$display` is false, or an empty
+	 *                     string when there is no previous page. Nothing otherwise.
+	 * @phpstan-return ( $display is true ? void : string )
 	 */
 	public function previous_posts( $display = true );
 

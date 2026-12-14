@@ -68,6 +68,8 @@ interface Environment {
 	 * @since 6.7.0
 	 *
 	 * @return string The current WordPress version.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function wp_get_wp_version();
 

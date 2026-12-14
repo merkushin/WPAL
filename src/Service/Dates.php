@@ -27,6 +27,8 @@ interface Dates {
 	 *                     or PHP date format string (e.g. 'Y-m-d').
 	 * @param bool   $gmt  Optional. Whether to use GMT timezone. Default false.
 	 * @return int|string Integer if `$type` is 'timestamp' or 'U', string otherwise.
+	 *
+	 * @phpstan-return ( $type is 'timestamp'|'U' ? int : string )
 	 */
 	public function current_time( $type, $gmt = false );
 
@@ -135,6 +137,8 @@ interface Dates {
 	 * @param bool   $translate Whether the return date should be translated. Default true.
 	 * @return string|int|false Integer if `$format` is 'U' or 'G', string otherwise.
 	 *                          False on failure.
+	 *
+	 * @phpstan-return ( $format is 'U'|'G' ? int|false : string|false )
 	 */
 	public function mysql2date( $format, $date, $translate = true );
 
@@ -161,11 +165,15 @@ interface Dates {
 	 *
 	 * @link https://www.php.net/manual/en/function.checkdate.php
 	 *
-	 * @param int    $month       Month number.
-	 * @param int    $day         Day number.
-	 * @param int    $year        Year number.
-	 * @param string $source_date The date to filter.
+	 * @param int|string $month       Month number.
+	 * @param int|string $day         Day number.
+	 * @param int|string $year        Year number.
+	 * @param string     $source_date The date to filter.
 	 * @return bool True if valid date, false if not valid date.
+	 *
+	 * @phpstan-param int|numeric-string $month
+	 * @phpstan-param int|numeric-string $day
+	 * @phpstan-param int|numeric-string $year
 	 */
 	public function wp_checkdate( $month, $day, $year, $source_date );
 

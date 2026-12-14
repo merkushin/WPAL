@@ -83,7 +83,7 @@ interface MediaUpload {
 	 * @since 3.6.0
 	 *
 	 * @param array $metadata An existing array with data.
-	 * @param array $data Data supplied by ID3 tags.
+	 * @param array $data     Data supplied by ID3 tags.
 	 */
 	public function wp_add_id3_tag_data( &$metadata, $data );
 
@@ -186,7 +186,16 @@ interface MediaUpload {
 	 *
 	 * @param WP_Post $post
 	 * @param array   $errors
-	 * @return array<string, array<string, mixed>> The attachment fields.
+	 * @return array<string, array<string, mixed>|string> The attachment fields, keyed by field name. Each value is a
+	 *                                                    field definition array, except for the `_final` key, which the
+	 *                                                    `attachment_fields_to_edit` filter may set to raw HTML that is
+	 *                                                    rendered after all other fields.
+	 *
+	 * @phpstan-return array{
+	 *     _final?: string,
+	 *     menu_order?: array<string, mixed>, // Listed explicitly so that unsetting it in get_media_item() does not collapse this shape.
+	 *     ...<string, array<string, mixed>>
+	 * }
 	 */
 	public function get_attachment_fields_to_edit( $post, $errors = null );
 

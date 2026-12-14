@@ -376,6 +376,9 @@ interface Filesystem {
 	 *
 	 * @param string $path File path.
 	 * @return bool True if path is absolute, false is not absolute.
+	 *
+	 * @phpstan-assert-if-true =non-falsy-string $path
+	 * @phpstan-return ( $path is non-falsy-string ? bool : false )
 	 */
 	public function path_is_absolute( $path );
 
@@ -390,6 +393,8 @@ interface Filesystem {
 	 * @param string $base Base path.
 	 * @param string $path Path relative to $base.
 	 * @return string The path with the base or absolute path.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function path_join( $base, $path );
 
@@ -419,6 +424,8 @@ interface Filesystem {
 	 *
 	 * @param string $path The resource path or URL.
 	 * @return bool True if the path is a stream URL.
+	 *
+	 * @phpstan-assert-if-true =non-falsy-string $path
 	 */
 	public function wp_is_stream( $path );
 
@@ -427,15 +434,28 @@ interface Filesystem {
 	 *
 	 * A return value of `1` means the file path contains directory traversal.
 	 *
-	 * A return value of `2` means the file path contains a Windows drive path.
+	 * A return value of `2` means the file path contains an absolute Windows path.
+	 * This covers drive paths such as `C:/WINDOWS`, UNC network share paths such as
+	 * `//server/share`, and the Windows device namespaces `//./` and `//?/`.
 	 *
 	 * A return value of `3` means the file is not in the allowed files list.
 	 *
+	 * A return value of `0` means no file was provided or processed.
+	 *
+	 * Note that absolute POSIX paths such as `/etc/passwd` are *not* rejected, and
+	 * never have been. Callers that must reject them are responsible for their own
+	 * check. The convention in core is to concatenate the validated value onto a
+	 * trusted base directory and then confirm the result exists, rather than to
+	 * treat this function as an absolute-path guard.
+	 *
 	 * @since 1.2.0
+	 * @since 7.2.0 A return value of `2` also covers UNC and Windows device paths.
 	 *
 	 * @param string   $file          File path.
 	 * @param string[] $allowed_files Optional. Array of allowed files. Default empty array.
 	 * @return int 0 means nothing is wrong, greater than 0 means something was wrong.
+	 *
+	 * @phpstan-return ( $file is '' ? 0 : ( $allowed_files is empty ? 0|1|2 : 0|1|2|3 ) )
 	 */
 	public function validate_file( $file, $allowed_files = array() );
 
@@ -476,8 +496,8 @@ interface Filesystem {
 	 *
 	 * @since 2.8.0
 	 *
-	 * @see https://bugs.php.net/bug.php?id=27609
-	 * @see https://bugs.php.net/bug.php?id=30931
+	 * @link https://bugs.php.net/bug.php?id=27609
+	 * @link https://bugs.php.net/bug.php?id=30931
 	 *
 	 * @param string $path Windows path to check for write-ability.
 	 * @return bool Whether the path is writable.
@@ -507,7 +527,7 @@ interface Filesystem {
 	 * @since MU (3.0.0)
 	 * @since 5.2.0 $max_execution_time parameter added.
 	 *
-	 * @param string $directory Full path of a directory.
+	 * @param string $directory          Full path of a directory.
 	 * @param int    $max_execution_time Maximum time to run before giving up. In seconds.
 	 *                                   The timeout is global and is measured from the moment WordPress started to load.
 	 * @return int|false|null Size in bytes if a valid directory. False if not. Null if timeout.
@@ -663,11 +683,11 @@ interface Filesystem {
 	 * @phpstan-return array{
 	 *                     path: non-empty-string,
 	 *                     url: non-empty-string,
-	 *                     subdir: non-empty-string,
+	 *                     subdir: string,
 	 *                     basedir: non-empty-string,
 	 *                     baseurl: non-empty-string,
+	 *                     error: non-empty-string|false,
 	 *                 }
-	 *                |array{ error: non-empty-string }
 	 */
 	public function wp_upload_dir( $time = null, $create_dir = true, $refresh_cache = false );
 
@@ -686,11 +706,11 @@ interface Filesystem {
 	 * @phpstan-return array{
 	 *                     path: non-empty-string,
 	 *                     url: non-empty-string,
-	 *                     subdir: non-empty-string,
+	 *                     subdir: string,
 	 *                     basedir: non-empty-string,
 	 *                     baseurl: non-empty-string,
+	 *                     error: non-empty-string|false,
 	 *                 }
-	 *                |array{ error: non-empty-string }
 	 */
 	public function wp_get_upload_dir();
 
@@ -718,11 +738,17 @@ interface Filesystem {
 	 * @return array {
 	 *     Information about the newly-uploaded file.
 	 *
-	 *     @type string       $file  Filename of the newly-uploaded file.
-	 *     @type string       $url   URL of the uploaded file.
-	 *     @type string       $type  File type.
+	 *     @type string       $file  Optional. Filename of the newly-uploaded file. Not set if there has been an error.
+	 *     @type string       $url   Optional. URL of the uploaded file. Not set if there has been an error.
+	 *     @type string|false $type  Optional. File type, or false if the file doesn't match a mime type.
+	 *                               Not set if there has been an error.
 	 *     @type string|false $error Error message, if there has been an error.
 	 * }
+	 *
+	 * @phpstan-param non-empty-string $name
+	 * @phpstan-param null             $deprecated
+	 * @phpstan-return array{ file: non-empty-string, url: non-empty-string, type: string|false, error: false }
+	 *                |array{ error: string, ... }
 	 */
 	public function wp_upload_bits( $name, $deprecated, $bits, $time = null );
 }

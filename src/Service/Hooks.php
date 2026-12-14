@@ -111,6 +111,7 @@ interface Hooks {
 	 * @param string $hook_name The name of the filter hook.
 	 * @param mixed  $value     The value to filter.
 	 * @param mixed  ...$args   Optional. Additional parameters to pass to the callback functions.
+	 * @no-named-arguments
 	 * @return mixed The filtered value after all hooked functions are applied to it.
 	 */
 	public function apply_filters( string $hook_name, $value, ...$args );
@@ -127,8 +128,8 @@ interface Hooks {
 	 * @global int[]     $wp_filters        Stores the number of times each filter was triggered.
 	 * @global string[]  $wp_current_filter Stores the list of current filters with the current one last.
 	 *
-	 * @param string $hook_name The name of the filter hook.
-	 * @param array  $args      The arguments supplied to the functions hooked to `$hook_name`.
+	 * @param string                $hook_name The name of the filter hook.
+	 * @param non-empty-list<mixed> $args      The arguments supplied to the functions hooked to `$hook_name`.
 	 * @return mixed The filtered value after all hooked functions are applied to it.
 	 */
 	public function apply_filters_ref_array( string $hook_name, array $args );
@@ -155,6 +156,14 @@ interface Hooks {
 	 *                  of that hook is returned, or false if the function is not attached.
 	 *                  If `$callback` and `$priority` are both provided, a boolean is returned
 	 *                  for whether the specific function is registered at that priority.
+	 * @phpstan-param callable|string|array{0: string|object, 1: string}|false $callback
+	 * @phpstan-return (
+	 *     $callback is false
+	 *         ? bool
+	 *         : ( $priority is int
+	 *             ? bool
+	 *             : false|int )
+	 * )
 	 */
 	public function has_filter( string $hook_name, $callback = false, $priority = false );
 
@@ -179,6 +188,7 @@ interface Hooks {
 	 * @param int                   $priority  Optional. The exact priority used when adding the original
 	 *                                         filter callback. Default 10.
 	 * @return bool Whether the function existed before it was removed.
+	 * @phpstan-param callable|string|array{0: string|object, 1: string} $callback
 	 */
 	public function remove_filter( string $hook_name, callable $callback, int $priority = 10 ): bool;
 
@@ -288,6 +298,7 @@ interface Hooks {
 	 * @param string $hook_name The name of the action to be executed.
 	 * @param mixed  ...$arg    Optional. Additional arguments which are passed on to the
 	 *                          functions hooked to the action. Default empty.
+	 * @no-named-arguments
 	 */
 	public function do_action( string $hook_name, ...$arg );
 
@@ -303,8 +314,8 @@ interface Hooks {
 	 * @global int[]     $wp_actions        Stores the number of times each action was triggered.
 	 * @global string[]  $wp_current_filter Stores the list of current filters with the current one last.
 	 *
-	 * @param string $hook_name The name of the action to be executed.
-	 * @param array  $args      The arguments supplied to the functions hooked to `$hook_name`.
+	 * @param string      $hook_name The name of the action to be executed.
+	 * @param list<mixed> $args      The arguments supplied to the functions hooked to `$hook_name`.
 	 */
 	public function do_action_ref_array( string $hook_name, array $args );
 
@@ -330,6 +341,14 @@ interface Hooks {
 	 *                  of that hook is returned, or false if the function is not attached.
 	 *                  If `$callback` and `$priority` are both provided, a boolean is returned
 	 *                  for whether the specific function is registered at that priority.
+	 * @phpstan-param callable|string|array{0: string|object, 1: string}|false $callback
+	 * @phpstan-return (
+	 *     $callback is false
+	 *         ? bool
+	 *         : ( $priority is int
+	 *             ? bool
+	 *             : false|int )
+	 * )
 	 */
 	public function has_action( string $hook_name, $callback = false, $priority = false );
 
@@ -352,6 +371,7 @@ interface Hooks {
 	 * @param int                   $priority  Optional. The exact priority used when adding the original
 	 *                                         action callback. Default 10.
 	 * @return bool Whether the function is removed.
+	 * @phpstan-param callable|string|array{0: string|object, 1: string} $callback
 	 */
 	public function remove_action( string $hook_name, callable $callback, int $priority = 10 ): bool;
 
@@ -430,11 +450,11 @@ interface Hooks {
 	 *
 	 * @see _deprecated_hook()
 	 *
-	 * @param string $hook_name   The name of the filter hook.
-	 * @param array  $args        Array of additional function arguments to be passed to apply_filters().
-	 * @param string $version     The version of WordPress that deprecated the hook.
-	 * @param string $replacement Optional. The hook that should have been used. Default empty.
-	 * @param string $message     Optional. A message regarding the change. Default empty.
+	 * @param string                $hook_name   The name of the filter hook.
+	 * @param non-empty-list<mixed> $args        Array of additional function arguments to be passed to apply_filters().
+	 * @param string                $version     The version of WordPress that deprecated the hook.
+	 * @param string                $replacement Optional. The hook that should have been used. Default empty.
+	 * @param string                $message     Optional. A message regarding the change. Default empty.
 	 * @return mixed The filtered value after all hooked functions are applied to it.
 	 */
 	public function apply_filters_deprecated( string $hook_name, array $args, string $version, string $replacement = '', string $message = '' );
@@ -450,11 +470,11 @@ interface Hooks {
 	 *
 	 * @see _deprecated_hook()
 	 *
-	 * @param string $hook_name   The name of the action hook.
-	 * @param array  $args        Array of additional function arguments to be passed to do_action().
-	 * @param string $version     The version of WordPress that deprecated the hook.
-	 * @param string $replacement Optional. The hook that should have been used. Default empty.
-	 * @param string $message     Optional. A message regarding the change. Default empty.
+	 * @param string      $hook_name   The name of the action hook.
+	 * @param list<mixed> $args        Array of additional function arguments to be passed to do_action().
+	 * @param string      $version     The version of WordPress that deprecated the hook.
+	 * @param string      $replacement Optional. The hook that should have been used. Default empty.
+	 * @param string      $message     Optional. A message regarding the change. Default empty.
 	 */
 	public function do_action_deprecated( string $hook_name, array $args, string $version, string $replacement = '', string $message = '' );
 

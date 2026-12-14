@@ -8,7 +8,7 @@ final class WpBlockSupports implements BlockSupports {
 	/**
 	 * @inheritDoc
 	 */
-	public function wp_get_block_style_variation_name_from_class( $class_string ) {
+	public function wp_get_block_style_variation_name_from_class( $class_string ): ?array {
 		return wp_get_block_style_variation_name_from_class( $class_string );
 	}
 
@@ -71,8 +71,8 @@ final class WpBlockSupports implements BlockSupports {
 	/**
 	 * @inheritDoc
 	 */
-	public function wp_get_block_state_style_rules( $state_styles, $block_type, $rules_group = null ) {
-		return wp_get_block_state_style_rules( $state_styles, $block_type, $rules_group );
+	public function wp_get_block_state_style_rules( $state_styles, $block_type, $rules_group = null, $base_style = null ) {
+		return wp_get_block_state_style_rules( $state_styles, $block_type, $rules_group, $base_style );
 	}
 
 	/**
@@ -113,15 +113,15 @@ final class WpBlockSupports implements BlockSupports {
 	/**
 	 * @inheritDoc
 	 */
-	public function wp_add_block_state_style_rule( &$css_rules, $state, $selector, $style, $rules_group = null ) {
-		wp_add_block_state_style_rule( $css_rules, $state, $selector, $style, $rules_group );
+	public function wp_add_block_state_style_rule( &$css_rules, $state, $selector, $style, $rules_group = null, $base_style = null ) {
+		wp_add_block_state_style_rule( $css_rules, $state, $selector, $style, $rules_group, $base_style );
 	}
 
 	/**
 	 * @inheritDoc
 	 */
-	public function wp_build_state_selector( $base_selector, $block_selector, $state ) {
-		return wp_build_state_selector( $base_selector, $block_selector, $state );
+	public function wp_build_state_selector( $base_selector, $block_selector, $state, $block_name = null ) {
+		return wp_build_state_selector( $base_selector, $block_selector, $state, $block_name );
 	}
 
 	/**

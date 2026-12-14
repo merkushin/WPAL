@@ -13,14 +13,13 @@ use wpdb;
 
 interface AdminTemplate {
 	/**
-	 * Tests support for compressing JavaScript from PHP.
+	 * Was used to output JavaScript that tested whether compressing scripts from PHP works.
 	 *
-	 * Outputs JavaScript that tests if compression from PHP works as expected
-	 * and sets an option with the result. Has no effect when the current user
-	 * is not an administrator. To run the test again the option 'can_compress_scripts'
-	 * has to be deleted.
+	 * The scripts and styles have not been compressed from PHP since 4.9.9, so the result
+	 * of the test went unused.
 	 *
 	 * @since 2.8.0
+	 * @deprecated 7.2.0
 	 */
 	public function compression_test();
 
@@ -82,6 +81,8 @@ interface AdminTemplate {
 	 *                                       e.g. `id="search-submit"`, though the array format is generally preferred.
 	 *                                       Default empty string.
 	 * @return string Submit button HTML.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function get_submit_button( $text = '', $type = 'primary large', $name = 'submit', $wrap = true, $other_attributes = '' );
 
@@ -104,6 +105,8 @@ interface AdminTemplate {
 	 *
 	 * @param string $title      Optional. Title of the Iframe page. Default empty.
 	 * @param bool   $deprecated Not used.
+	 *
+	 * @phpstan-param false $deprecated
 	 */
 	public function iframe_header( $title = '', $deprecated = false );
 

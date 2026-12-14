@@ -8,6 +8,7 @@ use stdClass;
 use WP_Error;
 use WP_Post;
 use WP_Rewrite;
+use WP_Term;
 use wpdb;
 
 interface Posts {
@@ -118,7 +119,7 @@ interface Posts {
 	 * @return WP_Post|array|null Type corresponding to $output on success or null on failure.
 	 *                            When $output is OBJECT, a `WP_Post` instance is returned.
 	 *
-	 * @phpstan-param int|numeric-string|WP_Post|null $post
+	 * @phpstan-param int|decimal-int-string|WP_Post|null $post
 	 * @phpstan-param 'OBJECT'|'ARRAY_A'|'ARRAY_N' $output
 	 * @phpstan-param 'raw'|'edit'|'db'|'display' $filter
 	 * @phpstan-return (
@@ -230,7 +231,11 @@ interface Posts {
 	 * @return WP_Post[]|int[] Array of post objects or post IDs.
 	 *
 	 * @phpstan-return (
-	 *     $args is array{ fields: 'ids', ... } ? int[] : WP_Post[]
+	 *     $args is array{ fields: 'ids', ... }
+	 *         ? int[]
+	 *         : ( $args is array{ fields: 'id=>parent', ... }
+	 *             ? array<int, int>
+	 *             : WP_Post[] )
 	 * )
 	 */
 	public function get_posts( $args = null );
@@ -356,7 +361,23 @@ interface Posts {
 	 * @since 2.9.0
 	 * @since 5.3.0 Added the 'Documents', 'Spreadsheets', and 'Archives' mime type groups.
 	 *
-	 * @return array List of post mime types.
+	 * @return array<string, array{0: string, 1: string, 2: array}> List of post mime types, keyed by mime type group
+	 *                                                              or by a comma-separated list of mime types. Each
+	 *                                                              value is a three-item array: the plural name of the
+	 *                                                              group, the label for its "Manage" screen, and the
+	 *                                                              translatable count strings returned by _n_noop().
+	 *
+	 * @phpstan-return array<string, array{
+	 *     0: string,
+	 *     1: string,
+	 *     2: array{
+	 *         singular: literal-string,
+	 *         plural: literal-string,
+	 *         context: literal-string|null,
+	 *         domain: literal-string|null,
+	 *         ...
+	 *     },
+	 * }>
 	 */
 	public function get_post_mime_types();
 
@@ -372,7 +393,7 @@ interface Posts {
 	 * @param string|string[] $wildcard_mime_types Mime types, e.g. `audio/mpeg`, `image` (same as `image/*`),
 	 *                                             or `flash` (same as `*flash*`).
 	 * @param string|string[] $real_mime_types     Real post mime type values.
-	 * @return array array(wildcard=>array(real types)).
+	 * @return array<string[]> array(wildcard=>array(real types)).
 	 */
 	public function wp_match_mime_types( $wildcard_mime_types, $real_mime_types );
 
@@ -401,9 +422,10 @@ interface Posts {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @global wpdb $wpdb WordPress database abstraction object.
 	 * @see wp_delete_attachment()
 	 * @see wp_trash_post()
+	 *
+	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
 	 * @param int  $post_id      Post ID. (The default of 0 is for historical reasons; providing it is incorrect.)
 	 * @param bool $force_delete Optional. Whether to bypass Trash and force deletion.
@@ -477,10 +499,28 @@ interface Posts {
 	 *                       global $post. Default 0.
 	 * @param array $args    Optional. Category query parameters. Default empty array.
 	 *                       See WP_Term_Query::__construct() for supported arguments.
-	 * @return array|WP_Error List of categories. If the `$fields` argument passed via `$args` is 'all' or
-	 *                        'all_with_object_id', an array of WP_Term objects will be returned. If `$fields`
-	 *                        is 'ids', an array of category IDs. If `$fields` is 'names', an array of category names.
-	 *                        WP_Error object if 'category' taxonomy doesn't exist.
+	 * @return int[]|WP_Term[]|string[]|string|WP_Error List of categories. An array of category IDs by
+	 *                                                  default, and if the `$fields` argument passed via
+	 *                                                  `$args` is 'ids'. If `$fields` is 'all' or
+	 *                                                  'all_with_object_id', an array of WP_Term objects.
+	 *                                                  If `$fields` is 'names', an array of category names.
+	 *                                                  If `$fields` is 'count', a count thereof as a numeric
+	 *                                                  string. WP_Error object if 'category' taxonomy
+	 *                                                  doesn't exist.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ fields: 'count', ... }
+	 *         ? decimal-int-string|WP_Error
+	 *         : ( $args is array{ fields: 'id=>parent', ... }
+	 *             ? array<int, int>|WP_Error
+	 *             : ( $args is array{ fields: 'names'|'slugs', ... }
+	 *                 ? string[]|WP_Error
+	 *                 : ( $args is array{ fields: 'id=>name'|'id=>slug', ... }
+	 *                     ? array<int, string>|WP_Error
+	 *                     : ( $args is array{ fields: 'all'|'all_with_object_id', ... }
+	 *                         ? WP_Term[]|WP_Error
+	 *                         : int[]|WP_Error ) ) ) )
+	 * )
 	 */
 	public function wp_get_post_categories( $post_id = 0, $args = array() );
 
@@ -497,8 +537,24 @@ interface Posts {
 	 *                       global $post. Default 0.
 	 * @param array $args    Optional. Tag query parameters. Default empty array.
 	 *                       See WP_Term_Query::__construct() for supported arguments.
-	 * @return array|WP_Error Array of WP_Term objects on success or empty array if no tags were found.
-	 *                        WP_Error object if 'post_tag' taxonomy doesn't exist.
+	 * @return WP_Term[]|int[]|string[]|string|WP_Error Array of WP_Term objects on success or empty array if no
+	 *                                                  tags were found. A count thereof as a numeric string if
+	 *                                                  the `$fields` argument passed via `$args` is 'count'.
+	 *                                                  WP_Error object if 'post_tag' taxonomy doesn't exist.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ fields: 'count', ... }
+	 *         ? decimal-int-string|WP_Error
+	 *         : ( $args is array{ fields: 'ids'|'tt_ids', ... }
+	 *             ? int[]|WP_Error
+	 *             : ( $args is array{ fields: 'id=>parent', ... }
+	 *                 ? array<int, int>|WP_Error
+	 *                 : ( $args is array{ fields: 'names'|'slugs', ... }
+	 *                     ? string[]|WP_Error
+	 *                     : ( $args is array{ fields: 'id=>name'|'id=>slug', ... }
+	 *                         ? array<int, string>|WP_Error
+	 *                         : WP_Term[]|WP_Error ) ) ) )
+	 * )
 	 */
 	public function wp_get_post_tags( $post_id = 0, $args = array() );
 
@@ -516,8 +572,24 @@ interface Posts {
 	 *
 	 *     @type string $fields Term fields to retrieve. Default 'all'.
 	 * }
-	 * @return array|WP_Error Array of WP_Term objects on success or empty array if no terms were found.
-	 *                        WP_Error object if `$taxonomy` doesn't exist.
+	 * @return WP_Term[]|int[]|string[]|string|WP_Error Array of WP_Term objects on success or empty array if no
+	 *                                                  terms were found. A count thereof as a numeric string if
+	 *                                                  the `$fields` argument passed via `$args` is 'count'.
+	 *                                                  WP_Error object if `$taxonomy` doesn't exist.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ fields: 'count', ... }
+	 *         ? decimal-int-string|WP_Error
+	 *         : ( $args is array{ fields: 'ids'|'tt_ids', ... }
+	 *             ? int[]|WP_Error
+	 *             : ( $args is array{ fields: 'id=>parent', ... }
+	 *                 ? array<int, int>|WP_Error
+	 *                 : ( $args is array{ fields: 'names'|'slugs', ... }
+	 *                     ? string[]|WP_Error
+	 *                     : ( $args is array{ fields: 'id=>name'|'id=>slug', ... }
+	 *                         ? array<int, string>|WP_Error
+	 *                         : WP_Term[]|WP_Error ) ) ) )
+	 * )
 	 */
 	public function wp_get_post_terms( $post_id = 0, $taxonomy = 'post_tag', $args = array() );
 
@@ -782,7 +854,7 @@ interface Posts {
 	 *
 	 * @param string  $new_status Transition to this post status.
 	 * @param string  $old_status Previous post status.
-	 * @param WP_Post $post Post data.
+	 * @param WP_Post $post       Post data.
 	 */
 	public function wp_transition_post_status( $new_status, $old_status, $post );
 
@@ -883,7 +955,7 @@ interface Posts {
 	 *                            'edit', 'db', 'display'. Default 'raw'.
 	 * @return WP_Post|array|null WP_Post or array on success, null on failure.
 	 *
-	 * @phpstan-param int|numeric-string|WP_Post|null $page
+	 * @phpstan-param int|decimal-int-string|WP_Post|null $page
 	 * @phpstan-param 'OBJECT'|'ARRAY_A'|'ARRAY_N' $output
 	 * @phpstan-param 'raw'|'edit'|'db'|'display' $filter
 	 * @phpstan-return (
@@ -944,6 +1016,13 @@ interface Posts {
 	 *                                 respectively. Default OBJECT.
 	 * @param string|array $post_type  Optional. Post type or array of post types. Default 'page'.
 	 * @return WP_Post|array|null WP_Post (or array) on success, or null on failure.
+	 *
+	 * @phpstan-param 'OBJECT'|'ARRAY_A'|'ARRAY_N' $output
+	 * @phpstan-return (
+	 *     $output is 'ARRAY_A' ? non-empty-array<string, mixed>|null : (
+	 *         $output is 'ARRAY_N' ? non-empty-array<int, mixed>|null : WP_Post|null
+	 *     )
+	 * )
 	 */
 	public function get_page_by_title( $page_title, $output = 'OBJECT', $post_type = 'page' );
 
@@ -1040,7 +1119,7 @@ interface Posts {
 	 *
 	 * @param string|int $mime          MIME type or attachment ID.
 	 * @param string     $preferred_ext File format to prefer in return. Default '.png'.
-	 * @return string|false Icon, false otherwise.
+	 * @return string|false Icon URL, or false if no icon was found.
 	 */
 	public function wp_mime_type_icon( $mime = 0, $preferred_ext = '.png' );
 
@@ -1299,7 +1378,7 @@ interface Posts {
 	 * @since 5.4.0 Added the `$unfiltered` parameter.
 	 *
 	 * @param int  $attachment_id Attachment ID.
-	 * @param bool $unfiltered Optional. Passed through to `get_attached_file()`. Default false.
+	 * @param bool $unfiltered    Optional. Passed through to `get_attached_file()`. Default false.
 	 * @return string|false Path to the original image file or false if the attachment is not an image.
 	 */
 	public function wp_get_original_image_path( $attachment_id, $unfiltered = false );

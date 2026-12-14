@@ -130,6 +130,8 @@ interface Query {
 	 *
 	 * @global WP_Query $wp_query WordPress Query object.
 	 *
+	 * @phpstan-impure
+	 *
 	 * @return bool True if posts are available, false if end of the loop.
 	 */
 	public function have_posts();
@@ -198,6 +200,8 @@ interface Query {
 	 * @since 2.2.0
 	 *
 	 * @global WP_Query $wp_query WordPress Query object.
+	 *
+	 * @phpstan-impure
 	 *
 	 * @return bool True if comments are available, false if no more comments.
 	 */

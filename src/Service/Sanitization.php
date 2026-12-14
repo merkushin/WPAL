@@ -11,11 +11,20 @@ interface Sanitization {
 	 * Converts a value to non-negative integer.
 	 *
 	 * @since 2.5.0
+	 * @since 7.2.0 The `int` return type was added. Finite values beyond the integer
+	 *              range are now capped at `PHP_INT_MAX` rather than overflowing.
+	 *              Non-finite values continue to return `0`, as `NAN` and `INF` have
+	 *              always cast to `0`; note that this includes numeric strings beyond
+	 *              the float range, such as `'1e309'`, which become `INF` when cast.
 	 *
 	 * @param mixed $maybeint Data you wish to have converted to a non-negative integer.
 	 * @return int A non-negative integer.
+	 *
+	 * @phpstan-template T
+	 * @phpstan-param T $maybeint
+	 * @phpstan-return (T is non-negative-int ? T : non-negative-int)
 	 */
-	public function absint( $maybeint );
+	public function absint( $maybeint ): int;
 
 	/**
 	 * Filters/validates a variable as a boolean.
@@ -38,6 +47,8 @@ interface Sanitization {
 	 *
 	 * @param string $yn Character string containing either 'y' (yes) or 'n' (no).
 	 * @return bool True if 'y', false on anything else.
+	 *
+	 * @phpstan-return ( $yn is 'y'|'Y' ? true : false )
 	 */
 	public function bool_from_yn( $yn );
 
@@ -100,7 +111,7 @@ interface Sanitization {
 	 *
 	 * @since 3.0.0
 	 *
-	 * @param string $key String key.
+	 * @param mixed $key String key. Other scalars are cast to a string; any other type yields an empty string.
 	 * @return string Sanitized key.
 	 * @phpstan-return lowercase-string
 	 */
@@ -152,6 +163,8 @@ interface Sanitization {
 	 *                          When set to 'save', additional entities are converted to hyphens
 	 *                          or stripped entirely. Default 'display'.
 	 * @return string The sanitized title.
+	 *
+	 * @phpstan-return lowercase-string
 	 */
 	public function sanitize_title_with_dashes( $title, $raw_title = '', $context = 'display' );
 
@@ -192,6 +205,8 @@ interface Sanitization {
 	 * @param string $email      Email address to verify.
 	 * @param bool   $deprecated Deprecated.
 	 * @return string|false Valid email address on success, false on failure.
+	 *
+	 * @phpstan-param false $deprecated
 	 */
 	public function is_email( $email, $deprecated = false );
 
@@ -296,6 +311,10 @@ interface Sanitization {
 	 *
 	 * @param string $orderby Order by clause to be validated.
 	 * @return string|false Returns $orderby if valid, false otherwise.
+	 *
+	 * @phpstan-template T of string
+	 * @phpstan-param T $orderby
+	 * @phpstan-return ( T is non-empty-string ? T|false : false )
 	 */
 	public function sanitize_sql_orderby( $orderby );
 

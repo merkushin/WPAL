@@ -12,6 +12,8 @@ interface Identifiers {
 	 * @since 7.0.0 Uses wp_rand if available.
 	 *
 	 * @return string UUID.
+	 *
+	 * @phpstan-return lowercase-string&non-falsy-string
 	 */
 	public function wp_generate_uuid4();
 
@@ -24,6 +26,9 @@ interface Identifiers {
 	 * @param int   $version Specify which version of UUID to check against. Default is none,
 	 *                       to accept any UUID version. Otherwise, only version allowed is `4`.
 	 * @return bool The string is a valid UUID or false on failure.
+	 *
+	 * @phpstan-assert-if-true =lowercase-string&non-falsy-string $uuid
+	 * @phpstan-return ( $version is 4|null ? bool : false )
 	 */
 	public function wp_is_uuid( $uuid, $version = null );
 
@@ -39,6 +44,12 @@ interface Identifiers {
 	 *
 	 * @param string $prefix Prefix for the returned ID.
 	 * @return string Unique ID.
+	 *
+	 * @phpstan-return (
+	 *     ( $prefix is ''|numeric-string ? numeric-string : string )
+	 *     & non-falsy-string
+	 *     & ( $prefix is lowercase-string ? lowercase-string : string )
+	 * )
 	 */
 	public function wp_unique_id( $prefix = '' );
 
@@ -55,6 +66,12 @@ interface Identifiers {
 	 *
 	 * @param string $prefix Optional. Prefix for the returned ID. Default empty string.
 	 * @return string Incremental ID per prefix.
+	 *
+	 * @phpstan-return (
+	 *     ( $prefix is ''|numeric-string ? numeric-string : string )
+	 *     & non-falsy-string
+	 *     & ( $prefix is lowercase-string ? lowercase-string : string )
+	 * )
 	 */
 	public function wp_unique_prefixed_id( $prefix = '' );
 
@@ -70,6 +87,8 @@ interface Identifiers {
 	 * @param array  $data   The input array to generate an ID from.
 	 * @param string $prefix Optional. A prefix to prepend to the generated ID. Default empty string.
 	 * @return string The generated unique ID for the array.
+	 *
+	 * @phpstan-return ( $prefix is lowercase-string ? lowercase-string&non-falsy-string : non-falsy-string )
 	 */
 	public function wp_unique_id_from_values( array $data, string $prefix = '' ): string;
 }

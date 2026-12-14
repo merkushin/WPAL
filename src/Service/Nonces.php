@@ -129,6 +129,8 @@ interface Nonces {
 	 *
 	 * @param string|int $action Scalar value to add context to the nonce.
 	 * @return string The token.
+	 *
+	 * @phpstan-return lowercase-string&non-falsy-string
 	 */
 	public function wp_create_nonce( $action = -1 );
 

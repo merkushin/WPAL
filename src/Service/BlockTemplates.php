@@ -105,7 +105,6 @@ interface BlockTemplates {
 	 * @since 5.9.0
 	 *
 	 * @param string $theme_stylesheet The stylesheet. Default is to leverage the main theme root.
-	 *
 	 * @return string[] {
 	 *     Folder names used by block themes.
 	 *
@@ -187,6 +186,8 @@ interface BlockTemplates {
 	 *     @type string        $plugin                Optional. Slug of the plugin that registers the template.
 	 * }
 	 * @return WP_Block_Template|WP_Error The registered template object on success, WP_Error object on failure.
+	 *
+	 * @phpstan-param lowercase-string&non-falsy-string $template_name
 	 */
 	public function register_block_template( $template_name, $args = array() );
 
@@ -210,6 +211,8 @@ interface BlockTemplates {
 	 * @since 6.0.0 Adds the whole theme to the export archive.
 	 *
 	 * @return WP_Error|string Path of the ZIP file or error on failure.
+	 *
+	 * @phpstan-return non-falsy-string|WP_Error
 	 */
 	public function wp_generate_block_templates_export_file();
 

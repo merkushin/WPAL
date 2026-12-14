@@ -108,6 +108,8 @@ interface RestApi {
 	 * @return WP_REST_Response|WP_Error If response generated an error, WP_Error, if response
 	 *                                   is already an instance, WP_REST_Response, otherwise
 	 *                                   returns a new WP_REST_Response instance.
+	 *
+	 * @phpstan-return ( $response is WP_Error ? WP_Error : WP_REST_Response )
 	 */
 	public function rest_ensure_response( $response );
 
@@ -121,7 +123,6 @@ interface RestApi {
 	 * @since 5.7.0
 	 *
 	 * @param WP_Error $error WP_Error instance.
-	 *
 	 * @return WP_REST_Response List of associative arrays with code and message keys.
 	 */
 	public function rest_convert_error_to_response( $error );
@@ -182,6 +183,8 @@ interface RestApi {
 	 * @param string   $path    Optional. REST route. Default '/'.
 	 * @param string   $scheme  Optional. Sanitization scheme. Default 'rest'.
 	 * @return string Full URL to the endpoint.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function get_rest_url( $blog_id = null, $path = '/', $scheme = 'rest' );
 
@@ -195,6 +198,8 @@ interface RestApi {
 	 * @param string $path   Optional. REST route. Default empty.
 	 * @param string $scheme Optional. Sanitization scheme. Default 'rest'.
 	 * @return string Full URL to the endpoint.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function rest_url( $path = '', $scheme = 'rest' );
 
@@ -438,6 +443,12 @@ interface RestApi {
 	 *
 	 * @param bool|string|int $value The value being evaluated.
 	 * @return bool Returns the proper associated boolean value.
+	 *
+	 * @phpstan-return (
+	 *     $value is false|''|'0'|0|'false'|'False'|'FALSE'
+	 *         ? false
+	 *         : ( $value is true|int|lowercase-string ? true : bool )
+	 * )
 	 */
 	public function rest_sanitize_boolean( $value );
 
@@ -767,7 +778,7 @@ interface RestApi {
 	 * @since 5.6.0
 	 *
 	 * @param string $param The parameter name.
-	 * @param array $error  The error details.
+	 * @param array  $error The error details.
 	 * @return WP_Error
 	 */
 	public function rest_format_combining_operation_error( $param, $error );

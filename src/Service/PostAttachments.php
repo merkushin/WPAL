@@ -342,6 +342,7 @@ interface PostAttachments {
 	 *                                     or 'objects' to return an array of taxonomy objects.
 	 *                                     Default is 'names'.
 	 * @return string[]|WP_Taxonomy[] List of taxonomies or taxonomy names. Empty array on failure.
+	 * @phpstan-return ( $output is 'names' ? list<non-falsy-string> : array<non-falsy-string, WP_Taxonomy> )
 	 */
 	public function get_attachment_taxonomies( $attachment, $output = 'names' );
 
@@ -357,6 +358,7 @@ interface PostAttachments {
 	 * @param string $output Optional. The type of taxonomy output to return. Accepts 'names' or 'objects'.
 	 *                       Default 'names'.
 	 * @return string[]|WP_Taxonomy[] Array of names or objects of registered taxonomies for attachments.
+	 * @phpstan-return ( $output is 'names' ? list<non-falsy-string> : array<non-falsy-string, WP_Taxonomy> )
 	 */
 	public function get_taxonomies_for_attachments( $output = 'names' );
 

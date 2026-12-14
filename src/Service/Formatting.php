@@ -87,6 +87,8 @@ interface Formatting {
 	 * @param string $content    String of characters to be converted.
 	 * @param string $deprecated Not used.
 	 * @return string Converted string.
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function convert_chars( $content, $deprecated = '' );
 
@@ -821,6 +823,8 @@ interface Formatting {
 	 * @since 4.4.0
 	 *
 	 * @return string The regular expression.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function get_html_split_regex();
 
@@ -916,7 +920,7 @@ interface Formatting {
 	 *  byte sequence required by UTF-8, and that no sequence encodes a UTF-16 surrogate
 	 *  code point or any character above the representable range.
 	 *
-	 * @see https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G32860
+	 * @link https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/#G32860
 	 *
 	 * @since 6.9.0
 	 *
@@ -968,7 +972,7 @@ interface Formatting {
 	 *
 	 * @since 6.9.0
 	 *
-	 * @see https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-5/#G40630
+	 * @link https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-5/#G40630
 	 *
 	 * @param string $text String which is assumed to be UTF-8 but may contain invalid sequences of bytes.
 	 * @return string Input text with invalid sequences of bytes replaced with the Unicode replacement character.
@@ -987,9 +991,9 @@ interface Formatting {
 	 *  - U+FFFE–U+FFFF
 	 *  - U+1FFFE, U+1FFFF, U+2FFFE, U+2FFFF, …, U+10FFFE, U+10FFFF
 	 *
-	 * @see https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-23/#G12612
-	 * @see https://www.w3.org/TR/xml/#charsets
-	 * @see https://html.spec.whatwg.org/#attributes-2
+	 * @link https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-23/#G12612
+	 * @link https://www.w3.org/TR/xml/#charsets
+	 * @link https://html.spec.whatwg.org/#attributes-2
 	 *
 	 * @since 6.9.0
 	 *
@@ -1153,6 +1157,8 @@ interface Formatting {
 	 *
 	 * @param string $value Value to which trailing slash will be added.
 	 * @return string String with trailing slash added.
+	 *
+	 * @phpstan-return non-falsy-string
 	 */
 	public function trailingslashit( $value );
 
@@ -1196,6 +1202,16 @@ interface Formatting {
 	 * @param int $number     Number to append zeros to if not greater than threshold.
 	 * @param int $threshold  Digit places number needs to be to not have zeros added.
 	 * @return string Adds leading zeros to number if needed.
+	 *
+	 * @phpstan-return (
+	 *     $threshold is 0
+	 *         ? lowercase-string&non-empty-string&numeric-string
+	 *         : (
+	 *             $number is int<0, max>
+	 *                 ? lowercase-string&non-empty-string&numeric-string
+	 *                 : lowercase-string&non-empty-string
+	 *         )
+	 * )
 	 */
 	public function zeroise( $number, $threshold );
 

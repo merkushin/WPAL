@@ -18,6 +18,8 @@ interface Json {
 	 * @param int   $depth Optional. Maximum depth to walk through $value. Must be
 	 *                     greater than 0. Default 512.
 	 * @return string|false The JSON encoded string, or false if it cannot be encoded.
+	 *
+	 * @phpstan-return non-empty-string|false
 	 */
 	public function wp_json_encode( $value, $flags = 0, $depth = 512 );
 
@@ -129,13 +131,12 @@ interface Json {
 	/**
 	 * Prepares a JSON Schema for clients.
 	 *
-	 * Use this before exposing a schema outside of WordPress's server-side
-	 * validation, for example in REST responses, Ability metadata, or AI provider
-	 * requests. The prepared schema uses forms that JSON Schema draft-04 clients
-	 * can understand.
+	 * Converts WordPress-specific schema conventions and removes unsupported
+	 * keywords so clients can interpret the schema using the selected profile.
 	 *
-	 * WordPress-internal schema conveniences are converted or removed only where
-	 * needed to keep the exposed schema valid for the selected profile.
+	 * Applies the same preparation to nested schemas. Existing default values
+	 * are normalized according to their schemas so empty objects encode as `{}`
+	 * rather than `[]`, including within nested default values.
 	 *
 	 * @since 7.1.0
 	 *

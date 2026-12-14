@@ -836,6 +836,14 @@ interface Themes {
 	 * Since version 3.4 the TinyMCE body has .rtl CSS class.
 	 * It is a better option to use that class and add any RTL styles to the main stylesheet.
 	 *
+	 * Internally this registers the 'editor-style' (singular) theme support to enable
+	 * editor stylesheets for the classic/TinyMCE editor.
+	 *
+	 * The plural form, 'editor-styles', is a separate theme support that allows the block
+	 * editor to load the stylesheets registered by this function. To add styles to the
+	 * block editor, use add_theme_support( 'editor-styles' ) in addition to this function.
+	 * Block themes support 'editor-styles' by default.
+	 *
 	 * @since 3.0.0
 	 *
 	 * @global array $editor_styles
@@ -847,6 +855,13 @@ interface Themes {
 
 	/**
 	 * Removes all visual editor stylesheets.
+	 *
+	 * Internally this removes the 'editor-style' (singular) theme support added by
+	 * add_editor_style(). In the admin, it also clears the registered stylesheets,
+	 * so they are no longer loaded in either the classic/TinyMCE or the block editor.
+	 *
+	 * The plural form, 'editor-styles', is a separate theme support and is not affected
+	 * by this function. To remove it, use remove_theme_support( 'editor-styles' ).
 	 *
 	 * @since 3.1.0
 	 *

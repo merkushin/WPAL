@@ -344,7 +344,7 @@ final class WpPlugins implements Plugins {
 	/**
 	 * @inheritDoc
 	 */
-	public function user_can_access_admin_page() {
+	public function user_can_access_admin_page(): bool {
 		return user_can_access_admin_page();
 	}
 

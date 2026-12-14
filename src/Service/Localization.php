@@ -4,13 +4,13 @@
 
 namespace Merkushin\Wpal\Service;
 
-use MO;
 use NOOP_Translations;
 use Translations;
 use WP_Error;
 use WP_Locale;
 use WP_Locale_Switcher;
 use WP_Textdomain_Registry;
+use WP_Translations;
 use WP_User;
 
 interface Localization {
@@ -120,6 +120,9 @@ interface Localization {
 	 * @param string $domain Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                       Default 'default'.
 	 * @return string Translated text.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $domain
 	 */
 	public function __( $text, $domain = 'default' );
 
@@ -134,6 +137,9 @@ interface Localization {
 	 * @param string $domain Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                       Default 'default'.
 	 * @return string Translated text on success, original text on failure.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $domain
 	 */
 	public function esc_attr__( $text, $domain = 'default' );
 
@@ -149,6 +155,9 @@ interface Localization {
 	 * @param string $domain Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                       Default 'default'.
 	 * @return string Translated text.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $domain
 	 */
 	public function esc_html__( $text, $domain = 'default' );
 
@@ -160,6 +169,9 @@ interface Localization {
 	 * @param string $text   Text to translate.
 	 * @param string $domain Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                       Default 'default'.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $domain
 	 */
 	public function _e( $text, $domain = 'default' );
 
@@ -176,6 +188,9 @@ interface Localization {
 	 * @param string $text   Text to translate.
 	 * @param string $domain Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                       Default 'default'.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $domain
 	 */
 	public function esc_attr_e( $text, $domain = 'default' );
 
@@ -192,6 +207,9 @@ interface Localization {
 	 * @param string $text   Text to translate.
 	 * @param string $domain Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                       Default 'default'.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $domain
 	 */
 	public function esc_html_e( $text, $domain = 'default' );
 
@@ -211,6 +229,10 @@ interface Localization {
 	 * @param string $domain  Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                        Default 'default'.
 	 * @return string Translated context string without pipe.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $context
+	 * @phpstan-param literal-string $domain
 	 */
 	public function _x( $text, $context, $domain = 'default' );
 
@@ -223,6 +245,10 @@ interface Localization {
 	 * @param string $context Context information for the translators.
 	 * @param string $domain  Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                        Default 'default'.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $context
+	 * @phpstan-param literal-string $domain
 	 */
 	public function _ex( $text, $context, $domain = 'default' );
 
@@ -239,6 +265,10 @@ interface Localization {
 	 * @param string $domain  Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                        Default 'default'.
 	 * @return string Translated text.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $context
+	 * @phpstan-param literal-string $domain
 	 */
 	public function esc_attr_x( $text, $context, $domain = 'default' );
 
@@ -255,6 +285,10 @@ interface Localization {
 	 * @param string $domain  Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                        Default 'default'.
 	 * @return string Translated text.
+	 *
+	 * @phpstan-param literal-string $text
+	 * @phpstan-param literal-string $context
+	 * @phpstan-param literal-string $domain
 	 */
 	public function esc_html_x( $text, $context, $domain = 'default' );
 
@@ -277,6 +311,10 @@ interface Localization {
 	 * @param string $domain Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                       Default 'default'.
 	 * @return string The translated singular or plural form.
+	 *
+	 * @phpstan-param literal-string $single
+	 * @phpstan-param literal-string $plural
+	 * @phpstan-param literal-string $domain
 	 */
 	public function _n( $single, $plural, $number, $domain = 'default' );
 
@@ -303,6 +341,11 @@ interface Localization {
 	 * @param string $domain  Optional. Text domain. Unique identifier for retrieving translated strings.
 	 *                        Default 'default'.
 	 * @return string The translated singular or plural form.
+	 *
+	 * @phpstan-param literal-string $single
+	 * @phpstan-param literal-string $plural
+	 * @phpstan-param literal-string $context
+	 * @phpstan-param literal-string $domain
 	 */
 	public function _nx( $single, $plural, $number, $context, $domain = 'default' );
 
@@ -333,6 +376,18 @@ interface Localization {
 	 *     @type string      $plural   Plural form to be localized.
 	 *     @type null        $context  Context information for the translators.
 	 *     @type string|null $domain   Text domain.
+	 * }
+	 *
+	 * @phpstan-param literal-string $singular
+	 * @phpstan-param literal-string $plural
+	 * @phpstan-param literal-string|null $domain
+	 * @phpstan-return array{
+	 *     0: literal-string,
+	 *     1: literal-string,
+	 *     singular: literal-string,
+	 *     plural: literal-string,
+	 *     context: null,
+	 *     domain: literal-string|null,
 	 * }
 	 */
 	public function _n_noop( $singular, $plural, $domain = null );
@@ -371,6 +426,20 @@ interface Localization {
 	 *     @type string      $context  Context information for the translators.
 	 *     @type string|null $domain   Text domain.
 	 * }
+	 *
+	 * @phpstan-param literal-string $singular
+	 * @phpstan-param literal-string $plural
+	 * @phpstan-param literal-string $context
+	 * @phpstan-param literal-string|null $domain
+	 * @phpstan-return array{
+	 *     0: literal-string,
+	 *     1: literal-string,
+	 *     2: literal-string,
+	 *     singular: literal-string,
+	 *     plural: literal-string,
+	 *     context: literal-string,
+	 *     domain: literal-string|null,
+	 * }
 	 */
 	public function _nx_noop( $singular, $plural, $context, $domain = null );
 
@@ -400,6 +469,15 @@ interface Localization {
 	 * @param string $domain        Optional. Text domain. Unique identifier for retrieving translated strings. If $nooped_plural contains
 	 *                              a text domain passed to _n_noop() or _nx_noop(), it will override this value. Default 'default'.
 	 * @return string Either $singular or $plural translated text.
+	 *
+	 * @phpstan-param array{
+	 *     singular: literal-string,
+	 *     plural: literal-string,
+	 *     context: literal-string|null,
+	 *     domain: literal-string|null,
+	 *     ...
+	 * } $nooped_plural
+	 * @phpstan-param literal-string $domain
 	 */
 	public function translate_nooped_plural( $nooped_plural, $count, $domain = 'default' );
 
@@ -415,9 +493,9 @@ interface Localization {
 	 * @since 1.5.0
 	 * @since 6.1.0 Added the `$locale` parameter.
 	 *
-	 * @global MO[]                   $l10n                   An array of all currently loaded text domains.
-	 * @global MO[]                   $l10n_unloaded          An array of all text domains that have been unloaded again.
-	 * @global WP_Textdomain_Registry $wp_textdomain_registry WordPress Textdomain Registry.
+	 * @global array<string, WP_Translations|NOOP_Translations|MO> $l10n                   An array of all currently loaded text domains.
+	 * @global array<string, true>                                 $l10n_unloaded          An array of all text domains that have been unloaded again.
+	 * @global WP_Textdomain_Registry                              $wp_textdomain_registry WordPress Textdomain Registry.
 	 *
 	 * @param string $domain Text domain. Unique identifier for retrieving translated strings.
 	 * @param string $mofile Path to the .mo file.
@@ -432,8 +510,8 @@ interface Localization {
 	 * @since 3.0.0
 	 * @since 6.1.0 Added the `$reloadable` parameter.
 	 *
-	 * @global MO[] $l10n          An array of all currently loaded text domains.
-	 * @global MO[] $l10n_unloaded An array of all text domains that have been unloaded again.
+	 * @global array<string, WP_Translations|NOOP_Translations|MO> $l10n          An array of all currently loaded text domains.
+	 * @global array<string, true>                                 $l10n_unloaded An array of all text domains that have been unloaded again.
 	 *
 	 * @param string $domain     Text domain. Unique identifier for retrieving translated strings.
 	 * @param bool   $reloadable Whether the text domain can be loaded just-in-time again.
@@ -467,8 +545,8 @@ interface Localization {
 	 * @since 4.6.0 The function now tries to load the .mo file from the languages directory first.
 	 * @since 6.7.0 Translations are no longer immediately loaded, but handed off to the just-in-time loading mechanism.
 	 *
-	 * @global WP_Textdomain_Registry $wp_textdomain_registry WordPress Textdomain Registry.
-	 * @global array<string, WP_Translations|NOOP_Translations> $l10n An array of all currently loaded text domains.
+	 * @global WP_Textdomain_Registry                              $wp_textdomain_registry WordPress Textdomain Registry.
+	 * @global array<string, WP_Translations|NOOP_Translations|MO> $l10n                   An array of all currently loaded text domains.
 	 *
 	 * @param string       $domain          Unique identifier for retrieving translated strings
 	 * @param string|false $deprecated      Optional. Deprecated. Use the $plugin_rel_path parameter instead.
@@ -476,6 +554,8 @@ interface Localization {
 	 * @param string|false $plugin_rel_path Optional. Relative path to WP_PLUGIN_DIR where the .mo file resides.
 	 *                                      Default false.
 	 * @return bool True when textdomain is successfully loaded, false otherwise.
+	 *
+	 * @phpstan-param false $deprecated
 	 */
 	public function load_plugin_textdomain( $domain, $deprecated = false, $plugin_rel_path = false );
 
@@ -486,8 +566,8 @@ interface Localization {
 	 * @since 4.6.0 The function now tries to load the .mo file from the languages directory first.
 	 * @since 6.7.0 Translations are no longer immediately loaded, but handed off to the just-in-time loading mechanism.
 	 *
-	 * @global WP_Textdomain_Registry $wp_textdomain_registry WordPress Textdomain Registry.
-	 * @global array<string, WP_Translations|NOOP_Translations> $l10n An array of all currently loaded text domains.
+	 * @global WP_Textdomain_Registry                              $wp_textdomain_registry WordPress Textdomain Registry.
+	 * @global array<string, WP_Translations|NOOP_Translations|MO> $l10n                   An array of all currently loaded text domains.
 	 *
 	 * @param string $domain             Text domain. Unique identifier for retrieving translated strings.
 	 * @param string $mu_plugin_rel_path Optional. Relative to `WPMU_PLUGIN_DIR` directory in which the .mo
@@ -508,8 +588,8 @@ interface Localization {
 	 * @since 4.6.0 The function now tries to load the .mo file from the languages directory first.
 	 * @since 6.7.0 Translations are no longer immediately loaded, but handed off to the just-in-time loading mechanism.
 	 *
-	 * @global WP_Textdomain_Registry $wp_textdomain_registry WordPress Textdomain Registry.
-	 * @global array<string, WP_Translations|NOOP_Translations> $l10n An array of all currently loaded text domains.
+	 * @global WP_Textdomain_Registry                              $wp_textdomain_registry WordPress Textdomain Registry.
+	 * @global array<string, WP_Translations|NOOP_Translations|MO> $l10n                   An array of all currently loaded text domains.
 	 *
 	 * @param string       $domain Text domain. Unique identifier for retrieving translated strings.
 	 * @param string|false $path   Optional. Path to the directory containing the .mo file.
@@ -575,7 +655,7 @@ interface Localization {
 	 * @since 4.6.0
 	 * @access private
 	 *
-	 * @global MO[]                   $l10n_unloaded          An array of all text domains that have been unloaded again.
+	 * @global array<string, true>    $l10n_unloaded          An array of all text domains that have been unloaded again.
 	 * @global WP_Textdomain_Registry $wp_textdomain_registry WordPress Textdomain Registry.
 	 *
 	 * @param string $domain Text domain. Unique identifier for retrieving translated strings.
@@ -623,10 +703,10 @@ interface Localization {
 	 *
 	 * @since 2.8.0
 	 *
-	 * @global MO[] $l10n An array of all currently loaded text domains.
+	 * @global array<string, WP_Translations|NOOP_Translations|MO> $l10n An array of all currently loaded text domains.
 	 *
 	 * @param string $domain Text domain. Unique identifier for retrieving translated strings.
-	 * @return Translations|NOOP_Translations A Translations instance.
+	 * @return WP_Translations|Translations|NOOP_Translations A Translations instance.
 	 */
 	public function get_translations_for_domain( $domain );
 
@@ -635,7 +715,7 @@ interface Localization {
 	 *
 	 * @since 3.0.0
 	 *
-	 * @global MO[] $l10n An array of all currently loaded text domains.
+	 * @global array<string, WP_Translations|NOOP_Translations|MO> $l10n An array of all currently loaded text domains.
 	 *
 	 * @param string $domain Text domain. Unique identifier for retrieving translated strings.
 	 * @return bool Whether there are translations.
@@ -693,7 +773,20 @@ interface Localization {
 	 * @global WP_Textdomain_Registry $wp_textdomain_registry WordPress Textdomain Registry.
 	 *
 	 * @param string $type What to search for. Accepts 'plugins', 'themes', 'core'.
-	 * @return array Array of language data.
+	 * @return array<string, array<string, array<string, string>>> Array of language data, keyed by text domain
+	 *                                                             and then by locale, each value being the
+	 *                                                             translation file headers.
+	 *
+	 * @phpstan-return (
+	 *     $type is 'plugins'|'themes'|'core'
+	 *         ? array<string, array<string, array{
+	 *             'POT-Creation-Date': string,
+	 *             'PO-Revision-Date': string,
+	 *             'Project-Id-Version': string,
+	 *             'X-Generator': string,
+	 *         }>>
+	 *         : array{}
+	 * )
 	 */
 	public function wp_get_installed_translations( $type );
 
@@ -703,7 +796,14 @@ interface Localization {
 	 * @since 3.7.0
 	 *
 	 * @param string $po_file Path to PO file.
-	 * @return string[] Array of PO file header values keyed by header name.
+	 * @return array<string, string> Array of PO file header values keyed by header name.
+	 *
+	 * @phpstan-return array{
+	 *     'POT-Creation-Date': string,
+	 *     'PO-Revision-Date': string,
+	 *     'Project-Id-Version': string,
+	 *     'X-Generator': string,
+	 * }
 	 */
 	public function wp_get_pomo_file_data( $po_file );
 
@@ -737,7 +837,16 @@ interface Localization {
 	 *     @type bool     $explicit_option_en_us        Whether the English (United States) option uses an explicit value of en_US
 	 *                                                  instead of an empty value. Default false.
 	 * }
-	 * @return string HTML dropdown list of languages.
+	 * @return string|void HTML dropdown list of languages. Always returned, whether or not
+	 *                     'echo' is true; nothing is returned when the 'id' or 'name'
+	 *                     argument is empty.
+	 * @phpstan-return (
+	 *     $args is array{ id: ''|'0', ... }
+	 *         ? void
+	 *         : ( $args is array{ name: ''|'0', ... }
+	 *             ? void
+	 *             : ( $args is array ? string : string|void ) )
+	 * )
 	 */
 	public function wp_dropdown_languages( $args = array() );
 
@@ -810,7 +919,6 @@ interface Localization {
 	 * @param string|string[]|array[]|object $i18n_schema I18n schema for the setting.
 	 * @param string|string[]|array[]        $settings    Value for the settings.
 	 * @param string                         $textdomain  Textdomain to use with translations.
-	 *
 	 * @return string|string[]|array[] Translated settings.
 	 */
 	public function translate_settings_using_i18n_schema( $i18n_schema, $settings, $textdomain );
@@ -856,9 +964,13 @@ interface Localization {
 	 * @since 2.3.0
 	 * @since 6.0.0 Support for PB, EB, ZB, and YB was added.
 	 *
-	 * @param int|string $bytes    Number of bytes. Note max integer size for integers.
-	 * @param int        $decimals Optional. Precision of number of decimal places. Default 0.
+	 * @param int|float|string $bytes    Number of bytes. Note max integer size for integers.
+	 * @param int              $decimals Optional. Precision of number of decimal places. Default 0.
 	 * @return string|false Number string on success, false on failure.
+	 *
+	 * @phpstan-param int|float|numeric-string $bytes
+	 *
+	 * @phpstan-return ( $bytes is int<0, max> ? string : string|false )
 	 */
 	public function size_format( $bytes, $decimals = 0 );
 
@@ -908,7 +1020,14 @@ interface Localization {
 	 * @since 6.6.0
 	 *
 	 * @param string $php_file Path to a `.l10n.php` file.
-	 * @return string[] Array of file header values keyed by header name.
+	 * @return array<string, string> Array of file header values keyed by header name.
+	 *
+	 * @phpstan-return array{
+	 *     'POT-Creation-Date': string,
+	 *     'PO-Revision-Date': string,
+	 *     'Project-Id-Version': string,
+	 *     'X-Generator': string,
+	 * }
 	 */
 	public function wp_get_l10n_php_file_data( $php_file );
 
@@ -932,6 +1051,8 @@ interface Localization {
 	 *
 	 * @return string Locale-specific word count type. Possible values are `characters_excluding_spaces`,
 	 *                `characters_including_spaces`, or `words`. Defaults to `words`.
+	 *
+	 * @phpstan-return 'characters_excluding_spaces'|'characters_including_spaces'|'words'
 	 */
 	public function wp_get_word_count_type();
 

@@ -24,6 +24,24 @@ interface Categories {
 	 *     @type string $taxonomy Taxonomy to retrieve terms for. Default 'category'.
 	 * }
 	 * @return array List of category objects.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ fields: 'count', ... }
+	 *         ? list<0|decimal-int-string>
+	 *         : (
+	 *             $args is array{ fields: 'names'|'slugs', ... }
+	 *                 ? list<string>
+	 *                 : (
+	 *                     $args is array{ fields: 'id=>name'|'id=>slug', ... }
+	 *                         ? array<int, string>
+	 *                         : (
+	 *                             $args is array{ fields: 'id=>parent', ... }
+	 *                                 ? array<int, int>
+	 *                                 : ( $args is array{ fields: 'ids'|'tt_ids', ... } ? list<int> : array<int, WP_Term> )
+	 *                         )
+	 *                 )
+	 *         )
+	 * )
 	 */
 	public function get_categories( $args = '' );
 
@@ -49,6 +67,13 @@ interface Categories {
 	 * @return WP_Term|array|WP_Error|null Category data in type defined by $output parameter.
 	 *                                     Returns a WP_Term object with backwards compatible property aliases filled in.
 	 *                                     WP_Error if $category is empty, null if it does not exist.
+	 *
+	 * @phpstan-param 'OBJECT'|'ARRAY_A'|'ARRAY_N' $output
+	 * @phpstan-return (
+	 *     $output is 'ARRAY_A' ? array<string, mixed>|WP_Error|null : (
+	 *         $output is 'ARRAY_N' ? list<mixed>|WP_Error|null : WP_Term|WP_Error|null
+	 *     )
+	 * )
 	 */
 	public function get_category( $category, $output = 'OBJECT', $filter = 'raw' );
 
@@ -72,6 +97,13 @@ interface Categories {
 	 *                              correspond to a WP_Term object, an associative array, or a numeric array,
 	 *                              respectively. Default OBJECT.
 	 * @return WP_Term|array|WP_Error|null Type is based on $output value.
+	 *
+	 * @phpstan-param 'OBJECT'|'ARRAY_A'|'ARRAY_N' $output
+	 * @phpstan-return (
+	 *     $output is 'ARRAY_A' ? array<string, mixed>|WP_Error|null : (
+	 *         $output is 'ARRAY_N' ? list<mixed>|WP_Error|null : WP_Term|WP_Error|null
+	 *     )
+	 * )
 	 */
 	public function get_category_by_path( $category_path, $full_match = true, $output = 'OBJECT' );
 
@@ -185,6 +217,10 @@ interface Categories {
 	 * @param bool  $wp_error Optional. Default false.
 	 * @return int|WP_Error The ID number of the new or updated Category on success. Zero or a WP_Error on failure,
 	 *                      depending on param `$wp_error`.
+	 *
+	 * @phpstan-return (
+	 *     $wp_error is false ? int : int|WP_Error
+	 * )
 	 */
 	public function wp_insert_category( $catarr, $wp_error = false );
 

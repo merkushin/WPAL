@@ -319,6 +319,8 @@ interface Urls {
 	 * @since 6.2.0
 	 *
 	 * @return string[] An array of URL hosts.
+	 *
+	 * @phpstan-return list<lowercase-string>
 	 */
 	public function wp_internal_hosts();
 
@@ -388,9 +390,10 @@ interface Urls {
 	 * @since 5.3.0 Formalized the existing and already documented parameters
 	 *              by adding `...$args` to the function signature.
 	 *
-	 * @param string|array $key   Either a query variable key, or an associative array of query variables.
-	 * @param string       $value Optional. Either a query variable value, or a URL to act upon.
-	 * @param string       $url   Optional. A URL to act upon.
+	 * @param mixed ...$args Either a query variable key (string), its value (required; false removes
+	 *                       the key), and an optional URL (string), or an associative array of query
+	 *                       variables and an optional URL (string). If the URL is omitted or false,
+	 *                       the current URL (`$_SERVER['REQUEST_URI']`) is used.
 	 * @return string New URL query string (unescaped).
 	 */
 	public function add_query_arg( ...$args );
@@ -449,6 +452,8 @@ interface Urls {
 	 *
 	 * @param string $content Content to extract URLs from.
 	 * @return string[] Array of URLs found in passed string.
+	 *
+	 * @phpstan-return ( $content is empty ? array{} : list<string> )
 	 */
 	public function wp_extract_urls( $content );
 

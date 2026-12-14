@@ -87,7 +87,9 @@ interface ArchiveTemplate {
 	 *     @type bool   $display   Whether to display the calendar output. Default true.
 	 *     @type string $post_type Optional. Post type. Default 'post'.
 	 * }
-	 * @return void|string Void if `$display` argument is true, calendar HTML if `$display` is false.
+	 * @return string|null|void Calendar HTML when `$display` is false, null when the site has
+	 *                          no posts. Nothing otherwise.
+	 * @phpstan-return ( $args is array{ display: false|0|''|'0', ... } ? string|null : void )
 	 */
 	public function get_calendar( $args = array() );
 
@@ -133,7 +135,9 @@ interface ArchiveTemplate {
 	 *
 	 * @param string $prefix  Optional. What to display before the title.
 	 * @param bool   $display Optional. Whether to display or retrieve title. Default true.
-	 * @return string|null Title when retrieving, null when displaying or on failure.
+	 * @return string|null|void Title when retrieving, null on failure.
+	 *                          Nothing when displaying.
+	 * @phpstan-return ( $display is true ? void : string|null )
 	 */
 	public function post_type_archive_title( $prefix = '', $display = true );
 
@@ -148,7 +152,9 @@ interface ArchiveTemplate {
 	 *
 	 * @param string $prefix  Optional. What to display before the title.
 	 * @param bool   $display Optional. Whether to display or retrieve title. Default true.
-	 * @return string|null Title when retrieving.
+	 * @return string|null|void Title when retrieving, null on failure.
+	 *                          Nothing when displaying.
+	 * @phpstan-return ( $display is true ? void : string|null )
 	 */
 	public function single_cat_title( $prefix = '', $display = true );
 
@@ -167,6 +173,8 @@ interface ArchiveTemplate {
 	 * @param string $prefix  Optional. What to display before the title.
 	 * @param bool   $display Optional. Whether to display or retrieve title. Default true.
 	 * @return string|false|null False if there's no valid title for the month. Title when retrieving.
+	 *
+	 * @phpstan-return ( $display is true ? false|null : string|false )
 	 */
 	public function single_month_title( $prefix = '', $display = true );
 
@@ -184,7 +192,9 @@ interface ArchiveTemplate {
 	 *
 	 * @param string $prefix  Optional. What to display before the title.
 	 * @param bool   $display Optional. Whether to display or retrieve title. Default true.
-	 * @return string|null Title when retrieving.
+	 * @return string|null|void Title when retrieving, null on failure.
+	 *                          Nothing when displaying.
+	 * @phpstan-return ( $display is true ? void : string|null )
 	 */
 	public function single_post_title( $prefix = '', $display = true );
 
@@ -199,7 +209,9 @@ interface ArchiveTemplate {
 	 *
 	 * @param string $prefix  Optional. What to display before the title.
 	 * @param bool   $display Optional. Whether to display or retrieve title. Default true.
-	 * @return string|null Title when retrieving.
+	 * @return string|null|void Title when retrieving, null on failure.
+	 *                          Nothing when displaying.
+	 * @phpstan-return ( $display is true ? void : string|null )
 	 */
 	public function single_tag_title( $prefix = '', $display = true );
 
@@ -214,7 +226,9 @@ interface ArchiveTemplate {
 	 *
 	 * @param string $prefix  Optional. What to display before the title.
 	 * @param bool   $display Optional. Whether to display or retrieve title. Default true.
-	 * @return string|null Title when retrieving.
+	 * @return string|null|void Title when retrieving, null on failure.
+	 *                          Nothing when displaying.
+	 * @phpstan-return ( $display is true ? void : string|null )
 	 */
 	public function single_term_title( $prefix = '', $display = true );
 
@@ -280,7 +294,13 @@ interface ArchiveTemplate {
 	 *     @type string     $day             Day. Default current day.
 	 *     @type string     $w               Week. Default current week.
 	 * }
-	 * @return void|string Void if 'echo' argument is true, archive links if 'echo' is false.
+	 * @return string|null|void Archive links when 'echo' is false, null when the post type is
+	 *                          not viewable. Nothing otherwise.
+	 * @phpstan-return (
+	 *     $args is array{ echo: false|0|''|'0', ... }
+	 *         ? string|null
+	 *         : ( $args is ''|'0'|array ? void : string|null )
+	 * )
 	 */
 	public function wp_get_archives( $args = '' );
 }

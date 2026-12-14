@@ -12,11 +12,11 @@ interface BlockSupports {
 	 *
 	 * @since 6.6.0
 	 *
-	 * @param string $class_string CSS class string to look for a variation in.
-	 *
-	 * @return array|null The block style variation name if found.
+	 * @param string|null $class_string CSS class string to look for a variation in.
+	 * @return string[]|null The block style variation names (empty if none found), or null if a string was not supplied.
+	 * @phpstan-return ( $class_string is string ? list<non-empty-string> : null )
 	 */
-	public function wp_get_block_style_variation_name_from_class( $class_string );
+	public function wp_get_block_style_variation_name_from_class( $class_string ): ?array;
 
 	/**
 	 * Gets the first style variation name from a className string that matches a registered style.
@@ -67,8 +67,11 @@ interface BlockSupports {
 	 *
 	 * @since 7.1.0
 	 *
-	 * @param string|array|null $gap_value Block gap value.
-	 * @return string|array|null Sanitized block gap value.
+	 * Numeric zero is converted to a string because it is valid CSS without a unit.
+	 * Other non-string values are rejected.
+	 *
+	 * @param mixed $gap_value Block gap value.
+	 * @return string|string[]|null Sanitized block gap value.
 	 */
 	public function wp_sanitize_block_gap_value( $gap_value );
 
@@ -92,9 +95,11 @@ interface BlockSupports {
 	 *     @type string           $slug Kebab-case, unique identifier for the font size preset.
 	 *     @type string|int|float $size CSS font-size value, including units if applicable.
 	 * }
-	 * @param bool|array $settings Optional Theme JSON settings array that overrides any global theme settings.
-	 *                             Default is false.
+	 * @param bool|array $settings Optional. Theme JSON settings array that overrides any global theme settings.
+	 *                             Passing a boolean is deprecated. Default empty array.
 	 * @return string|null Font-size value or null if a size is not passed in $preset.
+	 *
+	 * @phpstan-param array $settings
 	 */
 	public function wp_get_typography_font_size_value( $preset, $settings = array() );
 
@@ -145,13 +150,15 @@ interface BlockSupports {
 	 * Builds compiled state style rules, preserving the selector each rule targets.
 	 *
 	 * @since 7.1.0
+	 * @since 7.2.0 Added the `$base_style` parameter.
 	 *
-	 * @param array         $state_styles Map of state to style array.
-	 * @param WP_Block_Type $block_type   Block type.
-	 * @param string|null   $rules_group  Optional CSS grouping rule, e.g. a media query.
+	 * @param array<string, mixed>      $state_styles Map of state to style array.
+	 * @param WP_Block_Type             $block_type   Block type.
+	 * @param string|null               $rules_group  Optional CSS grouping rule, e.g. a media query.
+	 * @param array<string, mixed>|null $base_style   Optional styles the state layers over.
 	 * @return array[] State style rules.
 	 */
-	public function wp_get_block_state_style_rules( $state_styles, $block_type, $rules_group = null );
+	public function wp_get_block_state_style_rules( $state_styles, $block_type, $rules_group = null, $base_style = null );
 
 	/**
 	 * Returns a unique class for a set of state style rules.
@@ -190,9 +197,11 @@ interface BlockSupports {
 	 *
 	 * @since 7.1.0
 	 *
-	 * @param array $state_style     State style object.
-	 * @param array $block_selectors Block selectors metadata.
+	 * @param array<string, mixed>                        $state_style     State style object.
+	 * @param array<string, string|array<string, string>> $block_selectors Block selectors metadata.
 	 * @return array[] Selector/style groups.
+	 *
+	 * @phpstan-param array{ root?: string, ...<string, string|array<string, string>> } $block_selectors
 	 */
 	public function wp_get_state_style_groups( $state_style, $block_selectors );
 
@@ -211,26 +220,31 @@ interface BlockSupports {
 	 * Adds a compiled state style rule to a rule list.
 	 *
 	 * @since 7.1.0
+	 * @since 7.2.0 Added fallback dimension styles.
+	 *              Added the `$base_style` parameter.
 	 *
-	 * @param array       $css_rules   Style rules.
-	 * @param string      $state       Pseudo-state selector.
-	 * @param string|null $selector    Block, feature, or element selector.
-	 * @param array       $style       Style object.
-	 * @param string|null $rules_group Optional CSS grouping rule, e.g. a media query.
+	 * @param array[]                   $css_rules   Style rules.
+	 * @param string                    $state       Pseudo-state selector.
+	 * @param string|null               $selector    Block, feature, or element selector.
+	 * @param array<string, mixed>      $style       Style object.
+	 * @param string|null               $rules_group Optional CSS grouping rule, e.g. a media query.
+	 * @param array<string, mixed>|null $base_style  Optional styles the state layers over.
 	 */
-	public function wp_add_block_state_style_rule( &$css_rules, $state, $selector, $style, $rules_group = null );
+	public function wp_add_block_state_style_rule( &$css_rules, $state, $selector, $style, $rules_group = null, $base_style = null );
 
 	/**
 	 * Builds a scoped selector from a block selector and optional pseudo-state.
 	 *
 	 * @since 7.1.0
+	 * @since 7.2.0 Added the `$block_name` parameter.
 	 *
 	 * @param string      $base_selector  Block-instance scoping selector.
 	 * @param string|null $block_selector Block or feature selector from metadata.
 	 * @param string      $state          Pseudo-state selector.
+	 * @param string|null $block_name     Optional. Name of the block being scoped.
 	 * @return string Scoped selector.
 	 */
-	public function wp_build_state_selector( $base_selector, $block_selector, $state );
+	public function wp_build_state_selector( $base_selector, $block_selector, $state, $block_name = null );
 
 	/**
 	 * Splits a selector list by top-level commas.

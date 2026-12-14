@@ -6,6 +6,7 @@ namespace Merkushin\Wpal\Service;
 
 use WP_Block_Editor_Context;
 use WP_Post;
+use WP_Script_Modules;
 use WP_Scripts;
 use WP_Styles;
 
@@ -17,7 +18,6 @@ interface BlockEditor {
 	 *
 	 * @param array                   $custom_settings      Custom settings to use with the given editor type.
 	 * @param WP_Block_Editor_Context $block_editor_context The current block editor context.
-	 *
 	 * @return array The contextualized block editor settings.
 	 */
 	public function get_block_editor_settings( array $custom_settings, $block_editor_context );
@@ -68,7 +68,6 @@ interface BlockEditor {
 	 * @since 5.8.0
 	 *
 	 * @param WP_Block_Editor_Context $block_editor_context The current block editor context.
-	 *
 	 * @return bool|string[] Array of block type slugs, or boolean to enable/disable all.
 	 */
 	public function get_allowed_block_types( $block_editor_context );
@@ -102,9 +101,10 @@ interface BlockEditor {
 	 *
 	 * @since 5.8.0
 	 *
-	 * @global WP_Post    $post       Global post object.
-	 * @global WP_Scripts $wp_scripts The WP_Scripts object for printing scripts.
-	 * @global WP_Styles  $wp_styles  The WP_Styles object for printing styles.
+	 * @global WP_Post           $post              Global post object.
+	 * @global WP_Scripts        $wp_scripts        The WP_Scripts object for printing scripts.
+	 * @global WP_Styles         $wp_styles         The WP_Styles object for printing styles.
+	 * @global WP_Script_Modules $wp_script_modules The WP_Script_Modules object for printing script modules.
 	 *
 	 * @param (string|string[])[]     $preload_paths        List of paths to preload.
 	 * @param WP_Block_Editor_Context $block_editor_context The current block editor context.

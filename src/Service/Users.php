@@ -71,7 +71,7 @@ interface Users {
 	 *
 	 * @since 0.71
 	 *
-	 * @param int $user_id User ID
+	 * @param int $user_id User ID.
 	 * @return WP_User|false WP_User object on success, false on failure.
 	 */
 	public function get_userdata( $user_id );
@@ -87,6 +87,12 @@ interface Users {
 	 * @param string     $field The field to retrieve the user with. id | ID | slug | email | login.
 	 * @param int|string $value A value for $field. A user ID, slug, email address, or login name.
 	 * @return WP_User|false WP_User object on success, false on failure.
+	 *
+	 * @phpstan-return (
+	 *     $field is 'id'|'ID'
+	 *         ? ( $value is int<min, 0> ? false : WP_User|false )
+	 *         : WP_User|false
+	 * )
 	 */
 	public function get_user_by( $field, $value );
 
@@ -96,8 +102,9 @@ interface Users {
 	 * @since 6.7.0
 	 *
 	 * @param int $user_id User ID.
-	 *
 	 * @return WP_User|false WP_User object on success, false on failure.
+	 *
+	 * @phpstan-return ( $user_id is int<min, 0> ? false : WP_User|false )
 	 */
 	public function get_user( $user_id );
 
@@ -111,6 +118,14 @@ interface Users {
 	 * @param array $args Optional. Arguments to retrieve users. See WP_User_Query::prepare_query()
 	 *                    for more information on accepted arguments.
 	 * @return array List of users.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ fields: 'all'|'all_with_meta', ... } ? array<int, WP_User> : (
+	 *         $args is array{ fields: 'ID'|'id', ... } ? list<decimal-int-string> : (
+	 *             $args is array{ fields: non-empty-string|non-empty-array<array-key, string>, ... } ? array<int, mixed> : array<int, WP_User>
+	 *         )
+	 *     )
+	 * )
 	 */
 	public function get_users( $args = array() );
 
@@ -121,7 +136,7 @@ interface Users {
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
-	 * @param int[] $user_ids User ID numbers list
+	 * @param int[] $user_ids User ID numbers list.
 	 */
 	public function cache_users( $user_ids );
 
@@ -446,6 +461,18 @@ interface Users {
 	 *               - true values are returned as '1'
 	 *               - numbers (both integer and float) are returned as strings
 	 *               Arrays and objects retain their original type.
+	 *               These conversions apply to stored values. A default value registered
+	 *               with {@see register_meta()} is never stored, so it is returned with
+	 *               the type it was registered with, which may be an integer, float, or
+	 *               boolean.
+	 *
+	 * @phpstan-return (
+	 *     $key is ''|'0'
+	 *         ? array<array-key, list<string>>|false
+	 *         : ( $single is true
+	 *             ? mixed
+	 *             : list<mixed>|false )
+	 * )
 	 */
 	public function get_user_meta( $user_id, $key = '', $single = false );
 
@@ -516,6 +543,8 @@ interface Users {
 	 *                           rows will only be removed that match the value.
 	 *                           Must be serializable if non-scalar. Default empty.
 	 * @return bool True on success, false on failure.
+	 *
+	 * @phpstan-param positive-int $user_id
 	 */
 	public function delete_user_meta( $user_id, $meta_key, $meta_value = '' );
 
@@ -537,6 +566,8 @@ interface Users {
 	 * @param int    $user       Optional. User ID.
 	 * @param string $deprecated Use get_option() to check for an option in the options table.
 	 * @return mixed User option value on success, false on failure.
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function get_user_option( $option, $user = 0, $deprecated = '' );
 

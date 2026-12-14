@@ -16,11 +16,16 @@ interface Kses {
 	 * @see wp_kses_post() for specifically filtering post content and fields.
 	 * @see wp_allowed_protocols() for the default allowed protocols in link URLs.
 	 *
+	 * @see 'wp_kses_force_legacy_parser' to opt-out of the new HTML-API-based implementation.
+	 *
 	 * @since 1.0.0
+	 * @since 7.2.0 Rewritten with the HTML API for more reliable parsing.
+	 *
+	 * @global string $wp_kses_operating_mode
 	 *
 	 * @param string         $content           Text content to filter.
 	 * @param array[]|string $allowed_html      An array of allowed HTML elements and attributes,
-	 *                                          or a context name such as 'post'. See wp_kses_allowed_html()
+	 *                                          or a context name such as 'post'. {@see wp_kses_allowed_html()}
 	 *                                          for the list of accepted context names.
 	 * @param string[]       $allowed_protocols Optional. Array of allowed URL protocols.
 	 *                                          Defaults to the result of wp_allowed_protocols().
@@ -217,10 +222,14 @@ interface Kses {
 	 * @since 7.1.0 Extended gradient support to allow any single-level nested function.
 	 *              Added support for transform functions, `clip-path` basic shapes,
 	 *              and URLs in the SVG element reference properties.
+	 * @since 7.2.0 Added support for CSS anchor positioning properties and `text-shadow`.
+	 *              Added support for `background-clip`.
 	 *
 	 * @param string $css        A string of CSS rules, decoded from an HTML `style` attribute.
 	 * @param string $deprecated Not used.
 	 * @return string Filtered string of CSS rules, needing HTML escaping before sending back to a `style` attribute.
+	 *
+	 * @phpstan-param '' $deprecated
 	 */
 	public function safecss_filter_attr( $css, $deprecated = '' );
 
@@ -511,9 +520,15 @@ interface Kses {
 	public function wp_kses_decode_entities( $content );
 
 	/**
-	 * Determines if a Unicode codepoint is valid.
+	 * Determines whether a code point is allowed by the XML Char production.
 	 *
-	 * The definition of a valid Unicode codepoint is taken from the XML definition:
+	 * Despite its name, this helper does not report whether a code point is valid
+	 * Unicode. It follows the XML Char production: C0 controls other than
+	 * HT/LF/CR are rejected even though they are valid Unicode (for example
+	 * U+0008 BACKSPACE), as are surrogates and U+FFFE/U+FFFF.
+	 *
+	 * Prefer the newer Unicode/UTF-8 helpers (for example {@see wp_is_valid_utf8()})
+	 * rather than extending call sites here.
 	 *
 	 * > Characters
 	 * >
@@ -525,10 +540,10 @@ interface Kses {
 	 *
 	 * @since 2.7.0
 	 *
-	 * @see https://www.w3.org/TR/xml/#charsets
+	 * @link https://www.w3.org/TR/xml/#charsets
 	 *
-	 * @param int $i Unicode codepoint.
-	 * @return bool Whether or not the codepoint is a valid Unicode codepoint.
+	 * @param int $i Code point to check.
+	 * @return bool Whether the code point is allowed by the XML Char production.
 	 */
 	public function valid_unicode( $i );
 }

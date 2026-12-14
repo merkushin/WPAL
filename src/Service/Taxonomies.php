@@ -4,6 +4,7 @@
 
 namespace Merkushin\Wpal\Service;
 
+use stdClass;
 use WP_Error;
 use WP_Post;
 use WP_Rewrite;
@@ -37,10 +38,14 @@ interface Taxonomies {
 	 *                         Default empty array.
 	 * @param string $output   Optional. The type of output to return in the array. Either 'names'
 	 *                         or 'objects'. Default 'names'.
-	 * @param string $operator Optional. The logical operation to perform. Accepts 'and' or 'or'. 'or' means only
-	 *                         one element from the array needs to match; 'and' means all elements must match.
+	 * @param string $operator Optional. The logical operation to perform. Accepts 'and', 'or', or 'not'. 'or'
+	 *                         means only one element from the array needs to match; 'and' means all elements
+	 *                         must match; 'not' means no elements may match. The value is case-insensitive.
 	 *                         Default 'and'.
 	 * @return string[]|WP_Taxonomy[] An array of taxonomy names or objects.
+	 *
+	 * @phpstan-param 'and'|'AND'|'or'|'OR'|'not'|'NOT' $operator
+	 * @phpstan-return ( $output is 'names' ? array<non-falsy-string, non-falsy-string> : array<non-falsy-string, WP_Taxonomy> )
 	 */
 	public function get_taxonomies( $args = array(), $output = 'names', $operator = 'and' );
 
@@ -58,12 +63,13 @@ interface Taxonomies {
 	 *
 	 * @since 2.3.0
 	 *
-	 * @global WP_Taxonomy[] $wp_taxonomies The registered taxonomies.
+	 * @global array<non-falsy-string, WP_Taxonomy> $wp_taxonomies The registered taxonomies.
 	 *
 	 * @param string|string[]|WP_Post $object_type Name of the type of taxonomy object, or an object (row from posts).
 	 * @param string                  $output      Optional. The type of output to return in the array. Accepts either
 	 *                                             'names' or 'objects'. Default 'names'.
 	 * @return string[]|WP_Taxonomy[] The names or objects of all taxonomies of `$object_type`.
+	 * @phpstan-return ( $output is 'names' ? list<non-falsy-string> : array<non-falsy-string, WP_Taxonomy> )
 	 */
 	public function get_object_taxonomies( $object_type, $output = 'names' );
 
@@ -97,6 +103,9 @@ interface Taxonomies {
 	 *
 	 * @param string $taxonomy Name of taxonomy object.
 	 * @return bool Whether the taxonomy exists.
+	 *
+	 * @phpstan-assert-if-true =non-falsy-string $taxonomy
+	 * @phpstan-return ( $taxonomy is non-falsy-string ? bool : false )
 	 */
 	public function taxonomy_exists( $taxonomy );
 
@@ -228,6 +237,8 @@ interface Taxonomies {
 	 *                                                Default false.
 	 * }
 	 * @return WP_Taxonomy|WP_Error The registered taxonomy object on success, WP_Error object on failure.
+	 *
+	 * @phpstan-param lowercase-string&non-falsy-string $taxonomy
 	 */
 	public function register_taxonomy( $taxonomy, $object_type, $args = array() );
 
@@ -259,60 +270,64 @@ interface Taxonomies {
 	 * @since 6.6.0 Added the `template_name` label.
 	 *
 	 * @param WP_Taxonomy $tax Taxonomy object.
-	 * @return object {
+	 * @return stdClass {
 	 *     Taxonomy labels object. The first default value is for non-hierarchical taxonomies
 	 *     (like tags) and the second one is for hierarchical taxonomies (like categories).
 	 *
-	 *     @type string $name                       General name for the taxonomy, usually plural. The same
-	 *                                              as and overridden by `$tax->label`. Default 'Tags'/'Categories'.
-	 *     @type string $singular_name              Name for one object of this taxonomy. Default 'Tag'/'Category'.
-	 *     @type string $search_items               Default 'Search Tags'/'Search Categories'.
-	 *     @type string $popular_items              This label is only used for non-hierarchical taxonomies.
-	 *                                              Default 'Popular Tags'.
-	 *     @type string $all_items                  Default 'All Tags'/'All Categories'.
-	 *     @type string $parent_item                This label is only used for hierarchical taxonomies. Default
-	 *                                              'Parent Category'.
-	 *     @type string $parent_item_colon          The same as `parent_item`, but with colon `:` in the end.
-	 *     @type string $name_field_description     Description for the Name field on Edit Tags screen.
-	 *                                              Default 'The name is how it appears on your site'.
-	 *     @type string $slug_field_description     Description for the Slug field on Edit Tags screen.
-	 *                                              Default 'The &#8220;slug&#8221; is the URL-friendly version
-	 *                                              of the name. It is usually all lowercase and contains
-	 *                                              only letters, numbers, and hyphens'.
-	 *     @type string $parent_field_description   Description for the Parent field on Edit Tags screen.
-	 *                                              Default 'Assign a parent term to create a hierarchy.
-	 *                                              The term Jazz, for example, would be the parent
-	 *                                              of Bebop and Big Band'.
-	 *     @type string $desc_field_description     Description for the Description field on Edit Tags screen.
-	 *                                              Default 'The description is not prominent by default;
-	 *                                              however, some themes may show it'.
-	 *     @type string $edit_item                  Default 'Edit Tag'/'Edit Category'.
-	 *     @type string $view_item                  Default 'View Tag'/'View Category'.
-	 *     @type string $update_item                Default 'Update Tag'/'Update Category'.
-	 *     @type string $add_new_item               Default 'Add Tag'/'Add Category'.
-	 *     @type string $new_item_name              Default 'New Tag Name'/'New Category Name'.
-	 *     @type string $template_name              Default 'Tag Archives'/'Category Archives'.
-	 *     @type string $separate_items_with_commas This label is only used for non-hierarchical taxonomies. Default
-	 *                                              'Separate tags with commas', used in the meta box.
-	 *     @type string $add_or_remove_items        This label is only used for non-hierarchical taxonomies. Default
-	 *                                              'Add or remove tags', used in the meta box when JavaScript
-	 *                                              is disabled.
-	 *     @type string $choose_from_most_used      This label is only used on non-hierarchical taxonomies. Default
-	 *                                              'Choose from the most used tags', used in the meta box.
-	 *     @type string $not_found                  Default 'No tags found'/'No categories found', used in
-	 *                                              the meta box and taxonomy list table.
-	 *     @type string $no_terms                   Default 'No tags'/'No categories', used in the posts and media
-	 *                                              list tables.
-	 *     @type string $filter_by_item             This label is only used for hierarchical taxonomies. Default
-	 *                                              'Filter by category', used in the posts list table.
-	 *     @type string $items_list_navigation      Label for the table pagination hidden heading.
-	 *     @type string $items_list                 Label for the table hidden heading.
-	 *     @type string $most_used                  Title for the Most Used tab. Default 'Most Used'.
-	 *     @type string $back_to_items              Label displayed after a term has been updated.
-	 *     @type string $item_link                  Used in the block editor. Title for a navigation link block variation.
-	 *                                              Default 'Tag Link'/'Category Link'.
-	 *     @type string $item_link_description      Used in the block editor. Description for a navigation link block
-	 *                                              variation. Default 'A link to a tag'/'A link to a category'.
+	 *     @type string      $name                       General name for the taxonomy, usually plural. The same
+	 *                                                   as and overridden by `$tax->label`. Default 'Tags'/'Categories'.
+	 *     @type string      $singular_name              Name for one object of this taxonomy. Default 'Tag'/'Category'.
+	 *     @type string      $menu_name                  Label for the menu name. Default 'Tags'/'Categories'.
+	 *     @type string      $name_admin_bar             Label for the object name in the admin bar. Default is the value of
+	 *                                                   `singular_name` in the given labels, or the taxonomy key.
+	 *     @type string      $search_items               Default 'Search Tags'/'Search Categories'.
+	 *     @type string|null $popular_items              This label is only used for non-hierarchical taxonomies.
+	 *                                                   Default 'Popular Tags'.
+	 *     @type string      $all_items                  Default 'All Tags'/'All Categories'.
+	 *     @type string|null $parent_item                This label is only used for hierarchical taxonomies. Default
+	 *                                                   'Parent Category'.
+	 *     @type string|null $parent_item_colon          This label is only used for hierarchical taxonomies. The same as
+	 *                                                   `parent_item`, but with colon `:` in the end.
+	 *     @type string      $name_field_description     Description for the Name field on Edit Tags screen.
+	 *                                                   Default 'The name is how it appears on your site'.
+	 *     @type string      $slug_field_description     Description for the Slug field on Edit Tags screen.
+	 *                                                   Default 'The &#8220;slug&#8221; is the URL-friendly version
+	 *                                                   of the name. It is usually all lowercase and contains
+	 *                                                   only letters, numbers, and hyphens'.
+	 *     @type string|null $parent_field_description   Description for the Parent field on Edit Tags screen.
+	 *                                                   Default 'Assign a parent term to create a hierarchy.
+	 *                                                   The term Jazz, for example, would be the parent
+	 *                                                   of Bebop and Big Band'.
+	 *     @type string      $desc_field_description     Description for the Description field on Edit Tags screen.
+	 *                                                   Default 'The description is not prominent by default;
+	 *                                                   however, some themes may show it'.
+	 *     @type string      $edit_item                  Default 'Edit Tag'/'Edit Category'.
+	 *     @type string      $view_item                  Default 'View Tag'/'View Category'.
+	 *     @type string      $update_item                Default 'Update Tag'/'Update Category'.
+	 *     @type string      $add_new_item               Default 'Add Tag'/'Add Category'.
+	 *     @type string      $new_item_name              Default 'New Tag Name'/'New Category Name'.
+	 *     @type string      $template_name              Default 'Tag Archives'/'Category Archives'.
+	 *     @type string|null $separate_items_with_commas This label is only used for non-hierarchical taxonomies. Default
+	 *                                                   'Separate tags with commas', used in the meta box.
+	 *     @type string|null $add_or_remove_items        This label is only used for non-hierarchical taxonomies. Default
+	 *                                                   'Add or remove tags', used in the meta box when JavaScript
+	 *                                                   is disabled.
+	 *     @type string|null $choose_from_most_used      This label is only used on non-hierarchical taxonomies. Default
+	 *                                                   'Choose from the most used tags', used in the meta box.
+	 *     @type string      $not_found                  Default 'No tags found'/'No categories found', used in
+	 *                                                   the meta box and taxonomy list table.
+	 *     @type string      $no_terms                   Default 'No tags'/'No categories', used in the posts and media
+	 *                                                   list tables.
+	 *     @type string|null $filter_by_item             This label is only used for hierarchical taxonomies. Default
+	 *                                                   'Filter by category', used in the posts list table.
+	 *     @type string      $items_list_navigation      Label for the table pagination hidden heading.
+	 *     @type string      $items_list                 Label for the table hidden heading.
+	 *     @type string      $most_used                  Title for the Most Used tab. Default 'Most Used'.
+	 *     @type string      $back_to_items              Label displayed after a term has been updated.
+	 *     @type string      $item_link                  Used in the block editor. Title for a navigation link block
+	 *                                                   variation. Default 'Tag Link'/'Category Link'.
+	 *     @type string      $item_link_description      Used in the block editor. Description for a navigation link block
+	 *                                                   variation. Default 'A link to a tag'/'A link to a category'.
 	 * }
 	 */
 	public function get_taxonomy_labels( $tax );
@@ -430,6 +445,13 @@ interface Taxonomies {
 	 * @param string             $filter   Optional. How to sanitize term fields. Default 'raw'.
 	 * @return WP_Term|array|WP_Error|null WP_Term instance (or array) on success, depending on the `$output` value.
 	 *                                     WP_Error if `$taxonomy` does not exist. Null for miscellaneous failure.
+	 *
+	 * @phpstan-param 'OBJECT'|'ARRAY_A'|'ARRAY_N' $output
+	 * @phpstan-return (
+	 *     $output is 'ARRAY_A' ? array<string, mixed>|WP_Error|null : (
+	 *         $output is 'ARRAY_N' ? list<mixed>|WP_Error|null : WP_Term|WP_Error|null
+	 *     )
+	 * )
 	 */
 	public function get_term( $term, $taxonomy = '', $output = 'OBJECT', $filter = 'raw' );
 
@@ -470,6 +492,13 @@ interface Taxonomies {
 	 * @param string     $filter   Optional. How to sanitize term fields. Default 'raw'.
 	 * @return WP_Term|array|false WP_Term instance (or array) on success, depending on the `$output` value.
 	 *                             False if `$taxonomy` does not exist or `$term` was not found.
+	 *
+	 * @phpstan-param 'OBJECT'|'ARRAY_A'|'ARRAY_N' $output
+	 * @phpstan-return (
+	 *     $output is 'ARRAY_A' ? array<string, mixed>|false : (
+	 *         $output is 'ARRAY_N' ? list<mixed>|false : WP_Term|false
+	 *     )
+	 * )
 	 */
 	public function get_term_by( $field, $value, $taxonomy = '', $output = 'OBJECT', $filter = 'raw' );
 
@@ -518,7 +547,10 @@ interface Taxonomies {
 	 *
 	 * @param int|object $id       Term ID or object.
 	 * @param string     $taxonomy Taxonomy name.
-	 * @return string|int|null|WP_Error Will return empty string if $term is not an object.
+	 * @return WP_Term|string|WP_Error The term sanitized for editing, WP_Error if the term ID is empty or the
+	 *                                 taxonomy does not exist, or an empty string if the term does not exist.
+	 *
+	 * @phpstan-return WP_Term|''|WP_Error
 	 */
 	public function get_term_to_edit( $id, $taxonomy );
 
@@ -564,15 +596,35 @@ interface Taxonomies {
 	 *              Introduced 'meta_key' and 'meta_value' parameters. Introduced the ability to order results by metadata.
 	 * @since 4.8.0 Introduced 'suppress_filter' parameter.
 	 *
-	 * @param array|string $args       Optional. Array or string of arguments. See WP_Term_Query::__construct()
+	 * @param array|string $args       Optional. Array or string of arguments. See {@see WP_Term_Query::__construct()}
 	 *                                 for information on accepted arguments. Default empty array.
 	 * @param array|string $deprecated Optional. Argument array, when using the legacy function parameter format.
 	 *                                 If present, this parameter will be interpreted as `$args`, and the first
 	 *                                 function parameter will be parsed as a taxonomy or array of taxonomies.
 	 *                                 Default empty.
-	 * @return WP_Term[]|int[]|string[]|string|WP_Error Array of terms, a count thereof as a numeric string,
-	 *                                                  or WP_Error if any of the taxonomies do not exist.
-	 *                                                  See the function description for more information.
+	 * @return WP_Term[]|int[]|string[]|int|string|WP_Error Array of terms, a count thereof as a numeric string,
+	 *                                                      the integer 0 when the queried parent term is not in
+	 *                                                      the taxonomy hierarchy, or WP_Error if any of the
+	 *                                                      taxonomies do not exist. See the function description
+	 *                                                      for more information.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ fields: 'count', ... }
+	 *         ? 0|decimal-int-string|WP_Error
+	 *         : ( $args is array{ fields: 'ids'|'tt_ids', ... }
+	 *             ? int[]|WP_Error
+	 *             : ( $args is array{ fields: 'id=>parent', ... }
+	 *                 ? array<int, int>|WP_Error
+	 *                 : ( $args is array{ fields: 'names'|'slugs', ... }
+	 *                     ? string[]|WP_Error
+	 *                     : ( $args is array{ fields: 'id=>name'|'id=>slug', ... }
+	 *                         ? array<int, string>|WP_Error
+	 *                         : ( $deprecated is ''
+	 *                             ? ( $args is array
+	 *                                 ? WP_Term[]|WP_Error
+	 *                                 : WP_Term[]|int[]|string[]|int|string|WP_Error )
+	 *                             : WP_Term[]|int[]|string[]|int|string|WP_Error ) ) ) ) )
+	 * )
 	 */
 	public function get_terms( $args = array(), $deprecated = '' );
 
@@ -612,6 +664,8 @@ interface Taxonomies {
 	 *                           rows will only be removed that match the value.
 	 *                           Must be serializable if non-scalar. Default empty.
 	 * @return bool True on success, false on failure.
+	 *
+	 * @phpstan-param positive-int $term_id
 	 */
 	public function delete_term_meta( $term_id, $meta_key, $meta_value = '' );
 
@@ -636,6 +690,18 @@ interface Taxonomies {
 	 *               - true values are returned as '1'
 	 *               - numbers are returned as strings
 	 *               Arrays and objects retain their original type.
+	 *               These conversions apply to stored values. A default value registered
+	 *               with {@see register_meta()} is never stored, so it is returned with
+	 *               the type it was registered with, which may be an integer, float, or
+	 *               boolean.
+	 *
+	 * @phpstan-return (
+	 *     $key is ''|'0'
+	 *         ? array<array-key, list<string>>|false
+	 *         : ( $single is true
+	 *             ? mixed
+	 *             : list<mixed>|false )
+	 * )
 	 */
 	public function get_term_meta( $term_id, $key = '', $single = false );
 
@@ -740,10 +806,10 @@ interface Taxonomies {
 	 * @phpstan-return (
 	 *     $term is null ? null : (
 	 *         $term is 0 ? 0 : (
-	 *             $taxonomy is '' ? int|null : (
+	 *             $taxonomy is '' ? decimal-int-string|null : (
 	 *                 array{
-	 *                     term_id: numeric-string,
-	 *                     term_taxonomy_id: numeric-string,
+	 *                     term_id: decimal-int-string,
+	 *                     term_taxonomy_id: decimal-int-string,
 	 *                 }|null
 	 *             )
 	 *         )
@@ -777,12 +843,18 @@ interface Taxonomies {
 	 *
 	 * @since 2.3.0
 	 *
-	 * @param array|object $term     The term to check.
-	 * @param string       $taxonomy The taxonomy name to use.
-	 * @param string       $context  Optional. Context in which to sanitize the term.
-	 *                               Accepts 'raw', 'edit', 'db', 'display', 'rss',
-	 *                               'attribute', or 'js'. Default 'display'.
-	 * @return array|object Term with all fields sanitized.
+	 * @param array<string, mixed>|object $term     The term to check.
+	 * @param string                      $taxonomy The taxonomy name to use.
+	 * @param string                      $context  Optional. Context in which to sanitize the term.
+	 *                                              Accepts 'raw', 'edit', 'db', 'display', 'rss',
+	 *                                              'attribute', or 'js'. Default 'display'.
+	 * @return array|object Term with all fields sanitized (will be the same type as `$term`).
+	 *
+	 * @phpstan-return (
+	 *     $term is WP_Term ? WP_Term : (
+	 *         $term is array ? array<string, mixed> : object
+	 *     )
+	 * )
 	 */
 	public function sanitize_term( $term, $taxonomy, $context = 'display' );
 
@@ -801,14 +873,22 @@ interface Taxonomies {
 	 *
 	 * @since 2.3.0
 	 *
-	 * @param string $field    Term field to sanitize.
-	 * @param string $value    Search for this term value.
-	 * @param int    $term_id  Term ID.
-	 * @param string $taxonomy Taxonomy name.
-	 * @param string $context  Context in which to sanitize the term field.
-	 *                         Accepts 'raw', 'edit', 'db', 'display', 'rss',
-	 *                         'attribute', or 'js'.
+	 * @param string     $field    Term field to sanitize.
+	 * @param string|int $value    Search for this term value.
+	 * @param int        $term_id  Term ID.
+	 * @param string     $taxonomy Taxonomy name.
+	 * @param string     $context  Context in which to sanitize the term field.
+	 *                             Accepts 'raw', 'edit', 'db', 'display', 'rss',
+	 *                             'attribute', or 'js'.
 	 * @return mixed Sanitized field.
+	 *
+	 * @phpstan-template T of string|int
+	 * @phpstan-param T $value
+	 * @phpstan-return (
+	 *     $field is 'parent'|'term_id'|'count'|'term_group'|'term_taxonomy_id'|'object_id'
+	 *         ? ( $context is 'raw' ? int<0, max> : int )
+	 *         : ( $context is 'raw' ? T : ( $context is 'attribute'|'edit'|'js' ? string : mixed ) )
+	 * )
 	 */
 	public function sanitize_term_field( $field, $value, $term_id, $taxonomy, $context );
 
@@ -822,14 +902,16 @@ interface Taxonomies {
 	 * @since 2.3.0
 	 * @since 5.6.0 Changed the function signature so that the `$args` array can be provided as the first parameter.
 	 *
-	 * @param array|string $args       Optional. Array or string of arguments. See WP_Term_Query::__construct()
+	 * @param array|string $args       Optional. Array or string of arguments. See {@see WP_Term_Query::__construct()}
 	 *                                 for information on accepted arguments. Default empty array.
 	 * @param array|string $deprecated Optional. Argument array, when using the legacy function parameter format.
 	 *                                 If present, this parameter will be interpreted as `$args`, and the first
 	 *                                 function parameter will be parsed as a taxonomy or array of taxonomies.
 	 *                                 Default empty.
-	 * @return string|WP_Error Numeric string containing the number of terms in that
-	 *                         taxonomy or WP_Error if the taxonomy does not exist.
+	 * @return string|int|WP_Error Numeric string containing the number of terms in that taxonomy,
+	 *                             the integer 0 when the queried parent term is not in the taxonomy
+	 *                             hierarchy, or WP_Error if the taxonomy does not exist.
+	 * @phpstan-return decimal-int-string|0|WP_Error
 	 */
 	public function wp_count_terms( $args = array(), $deprecated = '' );
 
@@ -905,13 +987,31 @@ interface Taxonomies {
 	 * @since 4.7.0 Refactored to use WP_Term_Query, and to support any WP_Term_Query arguments.
 	 * @since 6.3.0 Passing `update_term_meta_cache` argument value false by default resulting in get_terms() to not
 	 *              prime the term meta cache.
+	 * @since 7.2.0 A count is returned as a numeric string when `$fields` is 'count'. Previously requesting
+	 *              a count resulted in an error.
 	 *
 	 * @param int|int[]       $object_ids The ID(s) of the object(s) to retrieve.
 	 * @param string|string[] $taxonomies The taxonomy names to retrieve terms from.
-	 * @param array|string    $args       See WP_Term_Query::__construct() for supported arguments.
+	 * @param array|string    $args       See {@see WP_Term_Query::__construct()} for supported arguments.
 	 * @return WP_Term[]|int[]|string[]|string|WP_Error Array of terms, a count thereof as a numeric string,
 	 *                                                  or WP_Error if any of the taxonomies do not exist.
-	 *                                                  See WP_Term_Query::get_terms() for more information.
+	 *                                                  See {@see WP_Term_Query::get_terms()} for more information.
+	 *
+	 * @phpstan-return (
+	 *     $args is array{ fields: 'count', ... }
+	 *         ? decimal-int-string|WP_Error
+	 *         : ( $args is array{ fields: 'ids'|'tt_ids', ... }
+	 *             ? int[]|WP_Error
+	 *             : ( $args is array{ fields: 'id=>parent', ... }
+	 *                 ? array<int, int>|WP_Error
+	 *                 : ( $args is array{ fields: 'names'|'slugs', ... }
+	 *                     ? string[]|WP_Error
+	 *                     : ( $args is array{ fields: 'id=>name'|'id=>slug', ... }
+	 *                         ? array<int, string>|WP_Error
+	 *                         : ( $args is array
+	 *                             ? WP_Term[]|WP_Error
+	 *                             : WP_Term[]|int[]|string[]|string|WP_Error ) ) ) ) )
+	 * )
 	 */
 	public function wp_get_object_terms( $object_ids, $taxonomies, $args = array() );
 
@@ -970,7 +1070,7 @@ interface Taxonomies {
 	 * } $args
 	 * @phpstan-return array{
 	 *     term_id: int,
-	 *     term_taxonomy_id: int|numeric-string,
+	 *     term_taxonomy_id: int|decimal-int-string,
 	 * }|WP_Error
 	 */
 	public function wp_insert_term( $term, $taxonomy, $args = array() );
@@ -1039,9 +1139,15 @@ interface Taxonomies {
 	 * If that still doesn't return a unique slug, then it tries to append a number
 	 * until it finds a number that is truly unique.
 	 *
+	 * Appending a parent slug or a number can push the result past the 200 character
+	 * limit of the `slug` column in the terms table, so the slug is truncated to make
+	 * room for whatever is appended to it.
+	 *
 	 * The only purpose for `$term` is for appending a parent, if one exists.
 	 *
 	 * @since 2.3.0
+	 * @since 7.2.0 The returned slug is truncated to 200 characters when a parent slug
+	 *              or a numeric suffix is appended to it.
 	 *
 	 * @global wpdb $wpdb WordPress database abstraction object.
 	 *
@@ -1147,9 +1253,9 @@ interface Taxonomies {
 	 *
 	 * @since 2.3.0
 	 *
-	 * @global bool $_wp_suspend_cache_invalidation
-	 *
 	 * @see get_object_taxonomies() for more on $object_type.
+	 *
+	 * @global bool $_wp_suspend_cache_invalidation.
 	 *
 	 * @param int|array    $object_ids  Single or list of term object ID(s).
 	 * @param array|string $object_type The taxonomy object type.
